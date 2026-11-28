@@ -92,6 +92,10 @@ td .primary,td .secondary,td .danger{height:32px;padding:0 12px}
 .stat:hover{transform:translateY(-2px);border-color:var(--line-strong)}
 .stat span{display:block;color:var(--muted);font-size:12px;font-weight:500}
 .stat strong{display:block;margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+ .stat{position:relative;overflow:hidden}.stat:nth-child(1){--metric-color:var(--metric-sales)}.stat:nth-child(2){--metric-color:var(--metric-orders)}.stat:nth-child(3){--metric-color:var(--metric-insights)}.stat:nth-child(4){--metric-color:var(--metric-attention)}
+ .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric-color,var(--accent))}.stat:after{content:"";position:absolute;width:100px;height:100px;right:-42px;top:-48px;border-radius:50%;background:var(--metric-color,var(--accent));opacity:.09}
+ .reporting-charts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px}.report-chart{min-width:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}.report-chart-head{padding:18px 20px 8px}.report-chart-head h2{margin:0;font-size:15px;font-weight:650}.report-chart-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.report-chart-body{padding:8px 16px 16px}.report-chart svg{display:block;width:100%;height:auto}.report-chart-empty{padding:42px 12px;text-align:center;color:var(--muted);font-size:13px}.report-chart-legend{padding:0 20px 16px;color:var(--muted);font-size:11px}.report-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--metric-sales)}@media(max-width:760px){.reporting-charts{grid-template-columns:1fr}.report-chart-head{padding:16px 16px 8px}}
+
 
 /* panels + tables */
 .panel{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
@@ -431,6 +435,7 @@ body{letter-spacing:-.006em}
     <div class="stat"><span>Average Paid Order</span><strong id="managerReportAverage">—</strong></div>
     <div class="stat"><span>Settled Orders · 7 Days</span><strong id="managerReportOrders7d">—</strong></div>
    </div>
+   <div class="reporting-charts" aria-label="Sales analytics charts"><section class="report-chart"><div class="report-chart-head"><h2>Sales Trend</h2><p>Daily settled revenue over the last 7 days</p></div><div class="report-chart-body" id="managerSalesTrendChart"><div class="report-chart-empty">Loading sales trend…</div></div><div class="report-chart-legend"><i></i>Settled sales</div></section><section class="report-chart"><div class="report-chart-head"><h2>Paid Orders</h2><p>Daily paid order volume</p></div><div class="report-chart-body" id="managerPaidOrdersChart"><div class="report-chart-empty">Loading order activity…</div></div><div class="report-chart-legend"><i></i>Paid orders</div></section></div>
    <section class="panel">
     <div class="panel-head"><div><h2>Daily Sales</h2><p id="managerReportingPeriod">Last 7 days, based on branch timezone and settled paid orders.</p></div></div>
     <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Paid Orders</th><th>Sales</th></tr></thead><tbody id="managerReportingDaily"><tr><td colspan="3" class="empty">Loading verified reporting data…</td></tr></tbody></table></div></div>
@@ -829,7 +834,19 @@ body{letter-spacing:-.006em}
   $("managerReportingMessage").textContent=message;
   $("managerReportingDaily").innerHTML='<tr><td colspan="3" class="empty">'+esc(message)+'</td></tr>';
  }
- async function loadManagerReporting(moduleKey=currentManagerPage){
+ function renderManagerReportingCharts(daily,currency){
+ const salesHost=$("managerSalesTrendChart"),ordersHost=$("managerPaidOrdersChart"),rows=Array.isArray(daily)?daily:[];
+ if(!rows.length){salesHost.innerHTML='<div class="report-chart-empty">No settled sales in this period.</div>';ordersHost.innerHTML='<div class="report-chart-empty">No paid orders in this period.</div>';return;}
+ const sales=rows.map(r=>Math.max(0,Number(r.sales)||0)),orders=rows.map(r=>Math.max(0,Number(r.paid_orders)||0)),w=640,h=230,l=64,r=18,t=18,b=38,maxS=Math.max(...sales,1),maxO=Math.max(...orders,1),x=i=>l+(rows.length===1?0:i*(w-l-r)/(rows.length-1)),y=v=>t+(h-t-b)*(1-v/maxS);
+ const grid=[0,.5,1].map(q=>{const gy=t+(h-t-b)*q;return '<line x1="'+l+'" y1="'+gy+'" x2="'+(w-r)+'" y2="'+gy+'" stroke="var(--line)" stroke-dasharray="3 5"/><text x="'+(l-8)+'" y="'+(gy+4)+'" fill="var(--muted)" text-anchor="end" font-size="10">'+esc(managerReportMoney(maxS*(1-q),currency))+'</text>';}).join("");
+ const labels=rows.map((row,i)=>{const d=new Date(String(row.day)+"T12:00:00"),label=Number.isNaN(d.getTime())?String(row.day):d.toLocaleDateString("en-US",{month:"short",day:"numeric"});return '<text x="'+x(i)+'" y="'+(h-10)+'" fill="var(--muted)" text-anchor="middle" font-size="10">'+esc(label)+'</text>';}).join("");
+ const points=sales.map((v,i)=>x(i)+","+y(v)).join(" "),area="M "+x(0)+" "+(h-b)+" L "+sales.map((v,i)=>x(i)+" "+y(v)).join(" L ")+" L "+x(rows.length-1)+" "+(h-b)+" Z",dots=sales.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="var(--metric-sales)" stroke="var(--surface)" stroke-width="2"><title>'+esc(managerReportMoney(v,currency))+'</title></circle>').join("");
+ salesHost.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Daily settled sales line chart">'+grid+'<path d="'+area+'" fill="var(--metric-sales)" opacity=".10"/><polyline points="'+points+'" fill="none" stroke="var(--metric-sales)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg>';
+ const bw=Math.min(34,Math.max(14,(w-l-r)/rows.length*.48)),bars=rows.map((row,i)=>{const bx=l+(i+.5)*(w-l-r)/rows.length-bw/2,bh=(h-t-b)*(orders[i]/maxO),by=h-b-bh,d=new Date(String(row.day)+"T12:00:00"),label=Number.isNaN(d.getTime())?String(row.day):d.toLocaleDateString("en-US",{month:"short",day:"numeric"});return '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+Math.max(1,bh)+'" rx="5" fill="var(--metric-orders)"><title>'+orders[i]+' paid orders · '+esc(label)+'</title></rect><text x="'+(bx+bw/2)+'" y="'+(h-10)+'" fill="var(--muted)" text-anchor="middle" font-size="10">'+esc(label)+'</text>';}).join("");
+ const og=[0,.5,1].map(q=>{const gy=t+(h-t-b)*q;return '<line x1="'+l+'" y1="'+gy+'" x2="'+(w-r)+'" y2="'+gy+'" stroke="var(--line)" stroke-dasharray="3 5"/><text x="'+(l-8)+'" y="'+(gy+4)+'" fill="var(--muted)" text-anchor="end" font-size="10">'+Math.round(maxO*(1-q))+'</text>';}).join("");
+ ordersHost.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Daily paid orders bar chart">'+og+bars+'</svg>';
+}
+async function loadManagerReporting(moduleKey=currentManagerPage){
   if(!activeBranch||!["overview","sales"].includes(moduleKey)||!moduleAccess(moduleKey,"view"))return;
   const requestId=++managerReportingRequest,branchId=activeBranch.id;
   $("managerReportingMessage").textContent="Loading branch reporting…";
@@ -846,6 +863,7 @@ body{letter-spacing:-.006em}
   $("managerReportAverage").textContent=managerReportMoney(data.average_paid_order_today,data.currency);
   $("managerReportOrders7d").textContent=String(data.settled_orders_7d??0);
   const daily=Array.isArray(data.daily)?data.daily:[];
+   renderManagerReportingCharts(daily,data.currency);
   $("managerReportingDaily").innerHTML=daily.length?daily.map(row=>{
    const day=new Date(String(row.day)+"T12:00:00");
    const label=Number.isNaN(day.getTime())?String(row.day):day.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
