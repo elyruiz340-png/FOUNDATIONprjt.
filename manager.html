@@ -94,7 +94,7 @@ td .primary,td .secondary,td .danger{height:32px;padding:0 12px}
 .stat strong{display:block;margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
  .stat{position:relative;overflow:hidden}.stat:nth-child(1){--metric-color:var(--metric-sales)}.stat:nth-child(2){--metric-color:var(--metric-orders)}.stat:nth-child(3){--metric-color:var(--metric-insights)}.stat:nth-child(4){--metric-color:var(--metric-attention)}
  .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric-color,var(--accent))}.stat:after{content:"";position:absolute;width:100px;height:100px;right:-42px;top:-48px;border-radius:50%;background:var(--metric-color,var(--accent));opacity:.09}
- .reporting-charts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px}.report-chart{min-width:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}.report-chart-head{padding:18px 20px 8px}.report-chart-head h2{margin:0;font-size:15px;font-weight:650}.report-chart-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.report-chart-body{padding:8px 16px 16px}.report-chart svg{display:block;width:100%;height:auto}.report-chart-empty{padding:42px 12px;text-align:center;color:var(--muted);font-size:13px}.report-chart-legend{padding:0 20px 16px;color:var(--muted);font-size:11px}.report-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--metric-sales)}@media(max-width:760px){.reporting-charts{grid-template-columns:1fr}.report-chart-head{padding:16px 16px 8px}}
+ .overview-insights{display:grid;gap:14px}.overview-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.overview-section-heading h2{margin:0;font-size:16px;font-weight:650}.overview-section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}.overview-period{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px}.overview-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.overview-insight-card{position:relative;overflow:hidden;min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}.overview-insight-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric-insights)}.overview-insight-card:nth-child(2):before{background:var(--metric-sales)}.overview-insight-card:nth-child(3):before{background:var(--metric-orders)}.overview-insight-label{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}.overview-insight-card strong{display:block;margin-top:9px;font-size:25px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.overview-insight-card p{margin:7px 0 0;color:var(--muted);font-size:12px}.overview-insight-note{padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:12px}.overview-insight-note[data-tone=positive]{border-color:color-mix(in srgb,var(--ok) 28%,var(--line));color:var(--ok)}.overview-insight-note[data-tone=neutral]{color:var(--muted)}@media(max-width:760px){.overview-insight-grid{grid-template-columns:1fr}.overview-insight-card{padding:16px}}.reporting-charts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px}.report-chart{min-width:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}.report-chart-head{padding:18px 20px 8px}.report-chart-head h2{margin:0;font-size:15px;font-weight:650}.report-chart-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.report-chart-body{padding:8px 16px 16px}.report-chart svg{display:block;width:100%;height:auto}.report-chart-empty{padding:42px 12px;text-align:center;color:var(--muted);font-size:13px}.report-chart-legend{padding:0 20px 16px;color:var(--muted);font-size:11px}.report-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--metric-sales)}@media(max-width:760px){.reporting-charts{grid-template-columns:1fr}.report-chart-head{padding:16px 16px 8px}}
 
 
 /* panels + tables */
@@ -435,11 +435,22 @@ body{letter-spacing:-.006em}
     <div class="stat"><span>Average Paid Order</span><strong id="managerReportAverage">—</strong></div>
     <div class="stat"><span>Settled Orders · 7 Days</span><strong id="managerReportOrders7d">—</strong></div>
    </div>
-   <div class="reporting-charts" aria-label="Sales analytics charts"><section class="report-chart"><div class="report-chart-head"><h2>Sales Trend</h2><p>Daily settled revenue over the last 7 days</p></div><div class="report-chart-body" id="managerSalesTrendChart"><div class="report-chart-empty">Loading sales trend…</div></div><div class="report-chart-legend"><i></i>Settled sales</div></section><section class="report-chart"><div class="report-chart-head"><h2>Paid Orders</h2><p>Daily paid order volume</p></div><div class="report-chart-body" id="managerPaidOrdersChart"><div class="report-chart-empty">Loading order activity…</div></div><div class="report-chart-legend"><i></i>Paid orders</div></section></div>
-   <section class="panel">
-    <div class="panel-head"><div><h2>Daily Sales</h2><p id="managerReportingPeriod">Last 7 days, based on branch timezone and settled paid orders.</p></div></div>
-    <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Paid Orders</th><th>Sales</th></tr></thead><tbody id="managerReportingDaily"><tr><td colspan="3" class="empty">Loading verified reporting data…</td></tr></tbody></table></div></div>
+   <section id="managerOverviewSection" class="overview-insights">
+    <div class="overview-section-heading"><div><h2>Branch Performance</h2><p>A quick read of the last 7 days of settled activity.</p></div><span class="overview-period">Last 7 days</span></div>
+    <div class="overview-insight-grid">
+     <article class="overview-insight-card"><span class="overview-insight-label">Revenue · 7 days</span><strong id="managerOverviewRevenue">—</strong><p>Total settled sales in this period</p></article>
+     <article class="overview-insight-card"><span class="overview-insight-label">Best sales day</span><strong id="managerOverviewBestDay">—</strong><p id="managerOverviewBestSales">Based on daily settled sales</p></article>
+     <article class="overview-insight-card"><span class="overview-insight-label">Active sales days</span><strong id="managerOverviewActiveDays">—</strong><p>Days with at least one paid order</p></article>
+    </div>
+    <div class="overview-insight-note" id="managerOverviewNote" role="status">Branch performance insights will appear when reporting data loads.</div>
    </section>
+   <div id="managerSalesDetailSection">
+    <div class="reporting-charts" aria-label="Sales analytics charts"><section class="report-chart"><div class="report-chart-head"><h2>Sales Trend</h2><p>Daily settled revenue over the last 7 days</p></div><div class="report-chart-body" id="managerSalesTrendChart"><div class="report-chart-empty">Loading sales trend…</div></div><div class="report-chart-legend"><i></i>Settled sales</div></section><section class="report-chart"><div class="report-chart-head"><h2>Paid Orders</h2><p>Daily paid order volume</p></div><div class="report-chart-body" id="managerPaidOrdersChart"><div class="report-chart-empty">Loading order activity…</div></div><div class="report-chart-legend"><i></i>Paid orders</div></section></div>
+    <section class="panel">
+     <div class="panel-head"><div><h2>Daily Sales</h2><p id="managerReportingPeriod">Last 7 days, based on branch timezone and settled paid orders.</p></div></div>
+     <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Paid Orders</th><th>Sales</th></tr></thead><tbody id="managerReportingDaily"><tr><td colspan="3" class="empty">Loading verified reporting data…</td></tr></tbody></table></div></div>
+    </section>
+   </div>
    <div class="permission-note">Only settled and paid orders are included in sales totals. Voided, cancelled and refunded orders are excluded. Figures are limited to the selected assigned branch.</div>
    <p class="message" id="managerReportingMessage" role="status"></p>
   </div>
@@ -834,7 +845,27 @@ body{letter-spacing:-.006em}
   $("managerReportingMessage").textContent=message;
   $("managerReportingDaily").innerHTML='<tr><td colspan="3" class="empty">'+esc(message)+'</td></tr>';
  }
- function renderManagerReportingCharts(daily,currency){
+ function renderManagerOverviewInsights(daily,currency){
+ const rows=Array.isArray(daily)?daily:[];
+ const total=rows.reduce((sum,row)=>sum+Math.max(0,Number(row.sales)||0),0);
+ const active=rows.filter(row=>Number(row.paid_orders)>0);
+ const best=rows.reduce((top,row)=>!top||Number(row.sales)>Number(top.sales)?row:top,null);
+ $("managerOverviewRevenue").textContent=managerReportMoney(total,currency);
+ $("managerOverviewActiveDays").textContent=String(active.length)+" / "+String(rows.length);
+ if(best&&Number(best.sales)>0){
+  const d=new Date(String(best.day)+"T12:00:00");
+  $("managerOverviewBestDay").textContent=Number.isNaN(d.getTime())?String(best.day):d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  $("managerOverviewBestSales").textContent=managerReportMoney(best.sales,currency)+" settled sales";
+ }else{
+  $("managerOverviewBestDay").textContent="No sales yet";
+  $("managerOverviewBestSales").textContent="No settled revenue recorded in this period";
+ }
+ const note=$("managerOverviewNote");
+ if(!rows.length||total<=0){note.textContent="No settled sales have been recorded in this 7-day period.";note.dataset.tone="neutral";}
+ else if(active.length===rows.length){note.textContent="Settled orders were recorded on each day in this 7-day period.";note.dataset.tone="positive";}
+ else{note.textContent="Settled orders were recorded on "+active.length+" of "+rows.length+" days in this 7-day period.";note.dataset.tone="neutral";}
+}
+function renderManagerReportingCharts(daily,currency){
  const salesHost=$("managerSalesTrendChart"),ordersHost=$("managerPaidOrdersChart"),rows=Array.isArray(daily)?daily:[];
  if(!rows.length){salesHost.innerHTML='<div class="report-chart-empty">No settled sales in this period.</div>';ordersHost.innerHTML='<div class="report-chart-empty">No paid orders in this period.</div>';return;}
  const sales=rows.map(r=>Math.max(0,Number(r.sales)||0)),orders=rows.map(r=>Math.max(0,Number(r.paid_orders)||0)),w=640,h=230,l=64,r=18,t=18,b=38,maxS=Math.max(...sales,1),maxO=Math.max(...orders,1),x=i=>l+(rows.length===1?0:i*(w-l-r)/(rows.length-1)),y=v=>t+(h-t-b)*(1-v/maxS);
@@ -858,11 +889,16 @@ async function loadManagerReporting(moduleKey=currentManagerPage){
   if(requestId!==managerReportingRequest||activeBranch?.id!==branchId||currentManagerPage!==moduleKey)return;
   if(!data||data.branch_id!==branchId)throw new Error("The reporting response did not match the selected branch.");
   managerReportingData=data;
+  $("managerReportingTitle").textContent=moduleKey==="overview"?"Overview":"Sales & Analytics";
+  $("managerReportingDescription").textContent=moduleKey==="overview"?"A clear snapshot of your assigned branch performance.":"Detailed settled sales and paid order reporting for your assigned branch.";
   $("managerReportSalesToday").textContent=managerReportMoney(data.sales_today,data.currency);
   $("managerReportPaidOrders").textContent=String(data.paid_orders_today??0);
   $("managerReportAverage").textContent=managerReportMoney(data.average_paid_order_today,data.currency);
   $("managerReportOrders7d").textContent=String(data.settled_orders_7d??0);
   const daily=Array.isArray(data.daily)?data.daily:[];
+  renderManagerOverviewInsights(daily,data.currency);
+  $("managerOverviewSection").hidden=moduleKey!=="overview";
+  $("managerSalesDetailSection").hidden=moduleKey!=="sales";
    renderManagerReportingCharts(daily,data.currency);
   $("managerReportingDaily").innerHTML=daily.length?daily.map(row=>{
    const day=new Date(String(row.day)+"T12:00:00");
