@@ -69,11 +69,15 @@ Deno.serve(async (req: Request) => {
             Object.keys(groups).some((key) => !allowedSettingsGroups.has(key))) {
           return json({ error: "Invalid branch settings permissions" }, 400);
         }
-        for (const actions of Object.values(groups)) {
+        for (const [groupKey, actions] of Object.entries(groups)) {
           if (!actions || typeof actions !== "object" || Array.isArray(actions) ||
               Object.keys(actions).some((key) => !allowedSettingsActions.has(key)) ||
               Object.values(actions).some((value) => typeof value !== "boolean")) {
             return json({ error: "Invalid branch settings permission actions" }, 400);
+          }
+          if (groupKey === "food_costing" &&
+              Object.entries(actions).some(([key, value]) => key !== "view" && value === true)) {
+            return json({ error: "Food Costing is view-only until its management workflow is enabled" }, 400);
           }
           if (Object.entries(actions).some(([key, value]) => key !== "view" && value === true) &&
               actions.view !== true) {
