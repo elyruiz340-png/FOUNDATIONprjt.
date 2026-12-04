@@ -522,6 +522,43 @@ body{letter-spacing:-.006em}
  #managerReportingWorkspace .manager-date-filter-presets{grid-template-columns:1fr 1fr;border-right:0;border-bottom:1px solid var(--line);padding-bottom:8px}
  #managerReportingWorkspace .manager-date-filter-fields{grid-template-columns:1fr 1fr}
 }
+
+/* Business settings: compact, category-aware information hierarchy */
+.manager-setting-card{padding:clamp(15px,2vw,22px);border-radius:16px}
+.manager-setting-card-head{margin-bottom:12px}
+.manager-setting-meta{margin-bottom:17px}
+.manager-setting-detail{display:grid;gap:14px}
+.manager-setting-subsection{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2,rgba(127,127,127,.045))}
+.manager-setting-subhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}
+.manager-setting-subhead h3{margin:0;font-size:13px;font-weight:750;letter-spacing:-.01em}
+.manager-setting-subhead p,.manager-setting-subhead>span{margin:4px 0 0;color:var(--muted);font-size:11px}
+.manager-setting-fields{gap:8px}
+.manager-setting-field{padding:10px 12px;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);background:var(--surface,rgba(127,127,127,.04));}
+.manager-setting-field small{font-size:10px;letter-spacing:.015em}
+.manager-setting-field strong{font-size:12px;line-height:1.45}
+.manager-setting-record-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.manager-setting-record{min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,rgba(127,127,127,.035))}
+.manager-setting-record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px}
+.manager-setting-record-head h3,.manager-payment-copy h3{margin:0;font-size:12px;font-weight:750}
+.manager-setting-record-head p,.manager-payment-copy p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.4}
+.manager-setting-record .manager-setting-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.manager-setting-status{display:inline-flex;align-items:center;flex:0 0 auto;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid var(--line);white-space:nowrap}
+.manager-setting-status.is-active{color:var(--good,#26996e);border-color:color-mix(in srgb,var(--good,#26996e) 35%,var(--line));background:color-mix(in srgb,var(--good,#26996e) 8%,transparent)}
+.manager-setting-status.is-inactive{color:var(--muted);background:var(--surface-2,transparent)}
+.manager-hours{padding-bottom:8px}
+.manager-hours-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 2px;border-top:1px solid var(--line);font-size:11px}
+.manager-hours-row span{color:var(--muted)}
+.manager-hours-row strong{font-size:11px;font-weight:650;text-align:right}
+.manager-hours-row strong.is-muted{color:var(--muted);font-weight:500}
+.manager-payment-list{display:grid;gap:0}
+.manager-payment-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}
+.manager-payment-row:first-child{border-top:0;padding-top:2px}
+.manager-payment-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--surface-2,var(--line));font-size:14px;font-weight:750}
+.manager-payment-copy{min-width:0;flex:1}
+:root[data-theme=glass] .manager-setting-subsection,:root[data-theme=glass] .manager-setting-record,:root[data-theme=glass] .manager-setting-field{background:rgba(255,255,255,.43);border-color:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(1.25)}
+@media(max-width:760px){.manager-setting-record-list{grid-template-columns:1fr}.manager-setting-record .manager-setting-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.manager-setting-record .manager-setting-fields{grid-template-columns:1fr}.manager-setting-subsection{padding:11px}.manager-setting-card{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -1028,46 +1065,122 @@ function managerSettingsEscape(value){
 function managerSettingsValue(value){
  if(value===null||value===undefined||value==="")return "Not configured";
  if(typeof value==="boolean")return value?"Enabled":"Disabled";
- if(Array.isArray(value))return value.length?value.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(", "):"None configured";
+ if(Array.isArray(value))return value.length?value.map(x=>typeof x==="object"?Object.entries(x||{}).map(([k,v])=>k.replace(/_/g," ")+": "+managerSettingsValue(v)).join(" · "):String(x)).join(", "):"None configured";
  if(typeof value==="object")return Object.keys(value).length?Object.entries(value).map(([k,v])=>k.replace(/_/g," ")+": "+managerSettingsValue(v)).join(" · "):"None configured";
  return String(value);
 }
-function managerSettingsFields(data,group){
+function managerSettingsPrettyLabel(value){
+ return String(value||"").replace(/_/g," ").replace(/\b\w/g,char=>char.toUpperCase());
+}
+function managerSettingsTimezone(value){
+ if(!value)return "Not configured";
+ const known={"Asia/Manila":"Philippine Time","Asia/Singapore":"Singapore Time","Asia/Tokyo":"Japan Standard Time","America/Chicago":"Central Time","America/Los_Angeles":"Pacific Time","America/New_York":"Eastern Time","Europe/London":"United Kingdom Time","UTC":"Coordinated Universal Time"};
+ let offset="";
+ try{offset=new Intl.DateTimeFormat("en-US",{timeZone:value,timeZoneName:"short"}).formatToParts(new Date()).find(part=>part.type==="timeZoneName")?.value||"";}catch(_){}
+ return (known[value]||value.replace(/_/g," "))+(offset?" · "+offset:"")+" ("+value+")";
+}
+function managerSettingsField(label,value,options={}){
+ if(value===undefined||value===null||value==="")return "";
+ const display=options.format?options.format(value):managerSettingsValue(value);
+ return '<div class="manager-setting-field'+(options.wide?' is-wide':'')+'"><small>'+managerSettingsEscape(label)+'</small><strong>'+managerSettingsEscape(display)+'</strong></div>';
+}
+function managerSettingsFieldsGrid(fields){
+ const html=fields.filter(Boolean).join("");
+ return html?'<div class="manager-setting-fields">'+html+'</div>':'<div class="manager-setting-empty">No configuration has been recorded for this section.</div>';
+}
+function managerSettingsStatus(value,enabledWhenMissing=false){
+ const active=value===true||String(value).toLowerCase()==="active"||String(value).toLowerCase()==="enabled"||(value==null&&enabledWhenMissing);
+ return '<span class="manager-setting-status '+(active?"is-active":"is-inactive")+'">'+(active?"Active":"Inactive")+'</span>';
+}
+function managerSettingsHours(value){
+ if(!value||typeof value!=="object")return managerSettingsField("Operating hours",value,{wide:true});
+ const days=["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
+ const rows=days.filter(day=>value[day]!==undefined).map(day=>{
+  const item=value[day],closed=item===false||item?.closed===true||String(item).toLowerCase()==="closed";
+  let hours=closed?"Closed":typeof item==="object"?[item.open||item.opens_at,item.close||item.closes_at].filter(Boolean).join(" – "):String(item);
+  if(!hours)hours="Not specified";
+  return '<div class="manager-hours-row"><span>'+managerSettingsEscape(managerSettingsPrettyLabel(day))+'</span><strong class="'+(closed?"is-muted":"")+'">'+managerSettingsEscape(hours)+'</strong></div>';
+ }).join("");
+ return rows?'<section class="manager-setting-subsection manager-hours"><div class="manager-setting-subhead"><h3>Weekly schedule</h3><span>Operating hours</span></div>'+rows+'</section>':managerSettingsField("Operating hours",value,{wide:true});
+}
+function managerSettingsRecordCard(title,record,kind){
+ const x=record&&typeof record==="object"?record:{};
+ const name=x.rule_name||x.display_label||x.display_name||x.name||x.code||x.method_key||x.discount_category||kind;
+ const active=x.is_active===true||x.is_enabled===true||x.enabled===true;
  const fields=[];
- const add=(label,value)=>{if(value!==undefined&&value!==null&&value!=="")fields.push([label,managerSettingsValue(value)]);};
+ const excluded=new Set(["id","restaurant_id","branch_id","created_at","updated_at","created_by","updated_by","is_active","is_enabled","enabled","rule_name","display_label","display_name","name","code","method_key"]);
+ Object.entries(x).forEach(([key,value])=>{
+  if(excluded.has(key)||value===null||value===undefined||value==="")return;
+  if(typeof value==="object"&&!Array.isArray(value))return;
+  fields.push(managerSettingsField(managerSettingsPrettyLabel(key),value));
+ });
+ return '<article class="manager-setting-record"><div class="manager-setting-record-head"><div><h3>'+managerSettingsEscape(name)+'</h3><p>'+managerSettingsEscape(title)+'</p></div>'+managerSettingsStatus(active)+'</div>'+managerSettingsFieldsGrid(fields)+'</article>';
+}
+function managerSettingsSection(title,description,content){
+ if(!content)return "";
+ return '<section class="manager-setting-subsection"><div class="manager-setting-subhead"><div><h3>'+managerSettingsEscape(title)+'</h3><p>'+managerSettingsEscape(description||"")+'</p></div></div>'+content+'</section>';
+}
+function managerSettingsFields(data,group){
+ const r=data.restaurant||{},b=data.business_settings||{},fields=[];
+ const add=(label,value,options={})=>fields.push(managerSettingsField(label,value,options));
  if(group==="business_profile"){
-  const r=data.restaurant||{},b=data.business_settings||{};
-  [["Business name",r.name],["Address",r.address],["Contact number",r.contact_number],["Email",r.email],["Website",r.website],["Country",b.country_code],["Region",b.region],["City",b.city],["Currency",r.currency],["Time zone",r.timezone],["Tax registration",b.tax_registration_type],["Online payments",r.online_payment_enabled],["Tips",r.tip_enabled],["Operating hours",r.operating_hours]].forEach(([k,v])=>add(k,v));
-  if(r.logo_url)add("Business logo","Configured");
- }else if(group==="tax"||group==="service_charge"){
-  (Array.isArray(data.rules)?data.rules:[]).forEach((rule,i)=>{
-   add("Rule "+(i+1),rule.rule_name||rule.display_label||"Unnamed rule");
-   add("Rate / amount",rule.rate);
-   add(group==="tax"?"Calculation":"Charge type",rule.calculation_method||rule.charge_type);
-   add("Applies to",rule.tax_scope||rule.applies_to);
-   add("Status",rule.is_active===true?"Active":"Inactive");
-  });
- }else if(group==="discounts_vouchers"){
-  (Array.isArray(data.discounts)?data.discounts:[]).forEach((x,i)=>{add("Discount "+(i+1),x.rule_name||x.discount_category);add("Value",x.rate);add("Status",x.is_active===true?"Active":"Inactive");});
-  (Array.isArray(data.vouchers)?data.vouchers:[]).forEach((x,i)=>{add("Voucher "+(i+1),x.code);add("Value",x.discount_value);add("Status",x.is_active===true?"Active":"Inactive");});
- }else if(group==="payment_methods"){
-  (Array.isArray(data.methods)?data.methods:[]).forEach((x,i)=>{add("Method "+(i+1),x.display_name||x.method_key);add("Status",x.is_enabled===true?"Enabled":"Disabled");add("Provider",x.provider_name);add("Fees",[x.fee_percent?x.fee_percent+"%":null,x.fee_fixed].filter(Boolean).join(" + "));});
- }else if(group==="receipt_settings"){
-  add("Logo",data.logo_url?"Configured":"Not configured");
-  const settings=data.settings&&typeof data.settings==="object"?data.settings:{};
-  Object.entries(settings).forEach(([key,value])=>add(key.replace(/_/g," "),value));
+  const identity=[["Business name",r.name],["Business type",b.business_type||r.business_type],["Contact number",r.contact_number],["Email",r.email],["Website",r.website]];
+  const location=[["Country",b.country_code],["Region",b.region],["City",b.city],["Address",r.address]];
+  const regional=[["Currency",r.currency],["Time zone",r.timezone?managerSettingsTimezone(r.timezone):null],["Tax registration",b.tax_registration_type]];
+  return managerSettingsSection("Business identity","Restaurant name and primary contact details",managerSettingsFieldsGrid(identity.map(([k,v])=>managerSettingsField(k,v))))+
+   managerSettingsSection("Location","Registered business and branch location",managerSettingsFieldsGrid(location.map(([k,v])=>managerSettingsField(k,v))))+
+   managerSettingsSection("Regional settings","Locale and statutory configuration",managerSettingsFieldsGrid(regional.map(([k,v])=>managerSettingsField(k,v))))+
+   managerSettingsSection("Service options","Features enabled for this branch",managerSettingsFieldsGrid([managerSettingsField("Online payments",r.online_payment_enabled),managerSettingsField("Tips",r.tip_enabled)]))+
+   managerSettingsHours(r.operating_hours)+
+   (r.logo_url?managerSettingsSection("Brand assets","Configured restaurant identity",'<div class="manager-setting-field"><small>Business logo</small><strong>Logo configured</strong></div>'):"");
  }
- return fields;
+ if(group==="tax"||group==="service_charge"){
+  const rules=Array.isArray(data.rules)?data.rules:[];
+  const title=group==="tax"?"Tax rules":"Service charge rules";
+  const description=group==="tax"?"Rates, calculation methods and taxable scope":"Charge rates, calculation methods and applicability";
+  const content=rules.length?'<div class="manager-setting-record-list">'+rules.map((rule,i)=>managerSettingsRecordCard(title.slice(0,-1)+" "+(i+1),rule,title)).join("")+'</div>':'<div class="manager-setting-empty">No '+(group==="tax"?"tax":"service charge")+' rules configured for this branch.</div>';
+  return managerSettingsSection(title,description,content);
+ }
+ if(group==="discounts_vouchers"){
+  const discounts=Array.isArray(data.discounts)?data.discounts:[],vouchers=Array.isArray(data.vouchers)?data.vouchers:[];
+  const discountCards=discounts.map((x,i)=>managerSettingsRecordCard("Discount program "+(i+1),x,"Discount")).join("");
+  const voucherCards=vouchers.map((x,i)=>managerSettingsRecordCard("Voucher "+(i+1),x,"Voucher")).join("");
+  return managerSettingsSection("Discount programs","Promotional discounts available at this branch",discountCards?'<div class="manager-setting-record-list">'+discountCards+'</div>':'<div class="manager-setting-empty">No discount programs configured.</div>')+
+   managerSettingsSection("Vouchers","Voucher codes and redemption values",voucherCards?'<div class="manager-setting-record-list">'+voucherCards+'</div>':'<div class="manager-setting-empty">No vouchers configured.</div>');
+ }
+ if(group==="payment_methods"){
+  const methods=Array.isArray(data.methods)?data.methods:[];
+  const content=methods.length?'<div class="manager-payment-list">'+methods.map(x=>{
+   const enabled=x.is_enabled===true;
+   const name=x.display_name||managerSettingsPrettyLabel(x.method_key||"Payment method");
+   const fees=[x.fee_percent!=null&&x.fee_percent!==""?x.fee_percent+"%":null,x.fee_fixed!=null&&x.fee_fixed!==""?managerSettingsValue(x.fee_fixed):null].filter(Boolean).join(" + ");
+   return '<article class="manager-payment-row"><div class="manager-payment-mark" aria-hidden="true">₱</div><div class="manager-payment-copy"><h3>'+managerSettingsEscape(name)+'</h3><p>'+managerSettingsEscape(x.provider_name||x.method_key||"Branch payment option")+(fees?" · Fees "+managerSettingsEscape(fees):"")+'</p></div>'+managerSettingsStatus(enabled)+'</article>';
+  }).join("")+'</div>':'<div class="manager-setting-empty">No payment methods configured.</div>';
+  return managerSettingsSection("Available payment methods","Payment options and their current branch status",content);
+ }
+ if(group==="receipt_settings"){
+  const settings=data.settings&&typeof data.settings==="object"?data.settings:{};
+  const groups={};
+  Object.entries(settings).forEach(([key,value])=>{
+   const normalized=key.toLowerCase();
+   const section=/logo|brand|header|footer|business_name|address|contact/.test(normalized)?"Branding & business details":/show_|display_|print_|paper|format|copy|qr|barcode/.test(normalized)?"Receipt display":/message|note|thank|policy|terms/.test(normalized)?"Receipt messages":"Other receipt options";
+   (groups[section]||(groups[section]=[])).push(managerSettingsField(managerSettingsPrettyLabel(key),value));
+  });
+  const order=["Branding & business details","Receipt display","Receipt messages","Other receipt options"];
+  const parts=order.filter(name=>groups[name]?.length).map(name=>managerSettingsSection(name,"",managerSettingsFieldsGrid(groups[name]))).join("");
+  return (data.logo_url?managerSettingsSection("Branding","Configured receipt logo",'<div class="manager-setting-field"><small>Receipt logo</small><strong>Logo configured</strong></div>'):"")+
+   (parts||'<div class="manager-setting-empty">No receipt options configured.</div>');
+ }
+ return "";
 }
 function managerRenderSettingCard(def,config){
- const data=config?.effective_data&&typeof config.effective_data==="object"?config.effective_data:{};
- const fields=managerSettingsFields(data,def.key),mode=config?.inheritance_mode||"inherit";
+ const data=config?.effective_data&&typeof config.effective_data==="object"?config.effective_data:{},mode=config?.inheritance_mode||"inherit";
  const canManage=managerBranchSettingPermission(def.key,"manage"),canRequest=managerBranchSettingPermission(def.key,"request");
  const canSubmit=(canManage&&!config?.approval_required)||canRequest;
  const chips='<span class="manager-setting-chip">'+managerSettingsEscape(mode.toUpperCase())+'</span><span class="manager-setting-chip">Version '+Number(config?.version||0)+'</span>'+(config?.approval_required?'<span class="manager-setting-chip">Approval required</span>':'<span class="manager-setting-chip active">No approval required</span>');
- const fieldHtml=fields.length?'<div class="manager-setting-fields">'+fields.map(([label,value])=>'<div class="manager-setting-field"><small>'+managerSettingsEscape(label)+'</small><strong>'+managerSettingsEscape(value)+'</strong></div>').join("")+'</div>':'<div class="manager-setting-empty">No configuration has been recorded for this group.</div>';
+ const content=managerSettingsFields(data,def.key);
  const action=canSubmit?'<div class="manager-setting-card-actions"><button type="button" class="secondary" data-manager-setting-edit="'+def.key+'">Propose changes</button></div>':(canManage&&config?.approval_required?'<div class="manager-setting-card-actions"><span class="note">Approval is required. Ask the Admin to enable Request permission.</span></div>':"");
- return '<article class="manager-setting-card"><div class="manager-setting-card-head"><div class="manager-setting-title"><span class="manager-setting-icon" aria-hidden="true">'+def.icon+'</span><div><h2>'+def.label+'</h2><p>'+def.description+'</p></div></div></div><div class="manager-setting-meta">'+chips+'</div>'+fieldHtml+action+'</article>';
+ return '<article class="manager-setting-card"><div class="manager-setting-card-head"><div class="manager-setting-title"><span class="manager-setting-icon" aria-hidden="true">'+def.icon+'</span><div><h2>'+managerSettingsEscape(def.label)+'</h2><p>'+managerSettingsEscape(def.description)+'</p></div></div></div><div class="manager-setting-meta">'+chips+'</div><div class="manager-setting-detail">'+(content||'<div class="manager-setting-empty">No configuration has been recorded for this group.</div>')+'</div>'+action+'</article>';
 }
 function renderManagerSettingsNavigation(allowed){
  const nav=$("managerSettingsNav");if(!nav)return;
