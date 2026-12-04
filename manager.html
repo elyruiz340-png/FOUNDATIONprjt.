@@ -1043,7 +1043,8 @@ const managerSettingDefinitions=[
  {key:"service_charge",label:"Service Charge",description:"Service charge rules and applicability.",icon:"％"},
  {key:"discounts_vouchers",label:"Discounts & Vouchers",description:"Discount programs and voucher rules.",icon:"🏷️"},
  {key:"payment_methods",label:"Payment Methods",description:"Enabled payment options and fees.",icon:"💳"},
- {key:"receipt_settings",label:"Receipt Settings",description:"Receipt appearance and business details.",icon:"🖨️"}
+ {key:"receipt_settings",label:"Receipt Settings",description:"Receipt appearance and business details.",icon:"🖨️"},
+ {key:"food_costing",label:"Food Costing & Recipes",description:"Ingredient costing, shared recipes and branch-specific recipe access.",icon:"🍲"}
 ];
 let managerBusinessSettingsRequest=0,managerBusinessSettingsData={},managerSettingsEditorGroup=null,managerSettingsActiveGroup=null;
 function managerBranchSettingPermissions(){
@@ -1157,6 +1158,9 @@ function managerSettingsFields(data,group){
    return '<article class="manager-payment-row"><div class="manager-payment-mark" aria-hidden="true">₱</div><div class="manager-payment-copy"><h3>'+managerSettingsEscape(name)+'</h3><p>'+managerSettingsEscape(x.provider_name||x.method_key||"Branch payment option")+(fees?" · Fees "+managerSettingsEscape(fees):"")+'</p></div>'+managerSettingsStatus(enabled)+'</article>';
   }).join("")+'</div>':'<div class="manager-setting-empty">No payment methods configured.</div>';
   return managerSettingsSection("Available payment methods","Payment options and their current branch status",content);
+ }
+ if(group==="food_costing"){
+  return managerSettingsSection("Food Costing & Recipe Management","Ingredient costing and recipe access for this branch",'<div class="manager-setting-empty">The Food Costing workspace is being prepared. Ingredient, recipe and branch-cost data will appear here when the feature phases are connected.</div>');
  }
  if(group==="receipt_settings"){
   const settings=data.settings&&typeof data.settings==="object"?data.settings:{};
