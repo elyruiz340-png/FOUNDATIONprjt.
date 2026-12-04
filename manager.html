@@ -94,7 +94,7 @@ td .primary,td .secondary,td .danger{height:32px;padding:0 12px}
 .stat strong{display:block;margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
  .stat{position:relative;overflow:hidden}.stat:nth-child(1){--metric-color:var(--metric-sales)}.stat:nth-child(2){--metric-color:var(--metric-orders)}.stat:nth-child(3){--metric-color:var(--metric-insights)}.stat:nth-child(4){--metric-color:var(--metric-attention)}
  .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric-color,var(--accent))}.stat:after{content:"";position:absolute;width:100px;height:100px;right:-42px;top:-48px;border-radius:50%;background:var(--metric-color,var(--accent));opacity:.09}
- .manager-period-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}.manager-period-control{display:grid;gap:6px;min-width:155px}.manager-period-control label{font-size:11px;color:var(--muted);font-weight:650}.manager-period-control select,.manager-period-control input{min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}.manager-custom-range{display:flex;gap:10px;flex-wrap:wrap}.manager-period-nav{display:flex;gap:7px;margin-left:auto}.manager-period-nav button{min-height:38px}.manager-period-caption{flex-basis:100%;margin:0;color:var(--muted);font-size:11px}@media(max-width:620px){.manager-period-toolbar{align-items:stretch}.manager-period-control,.manager-custom-range{width:100%}.manager-custom-range .manager-period-control{flex:1;min-width:130px}.manager-period-nav{width:100%;margin-left:0}.manager-period-nav button:last-child{flex:1}}.overview-insights{display:grid;gap:14px}.overview-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.overview-section-heading h2{margin:0;font-size:16px;font-weight:650}.overview-section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}.overview-period{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px}.overview-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.overview-insight-card{position:relative;overflow:hidden;min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}.overview-insight-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric-insights)}.overview-insight-card:nth-child(2):before{background:var(--metric-sales)}.overview-insight-card:nth-child(3):before{background:var(--metric-orders)}.overview-insight-label{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}.overview-insight-card strong{display:block;margin-top:9px;font-size:25px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.overview-insight-card p{margin:7px 0 0;color:var(--muted);font-size:12px}.overview-insight-note{padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:12px}.overview-insight-note[data-tone=positive]{border-color:color-mix(in srgb,var(--ok) 28%,var(--line));color:var(--ok)}.overview-insight-note[data-tone=neutral]{color:var(--muted)}@media(max-width:760px){.overview-insight-grid{grid-template-columns:1fr}.overview-insight-card{padding:16px}}.reporting-charts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px}.report-chart{min-width:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}.report-chart-head{padding:18px 20px 8px}.report-chart-head h2{margin:0;font-size:15px;font-weight:650}.report-chart-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.report-chart-body{padding:8px 16px 16px}.report-chart svg{display:block;width:100%;height:auto}.report-chart-empty{padding:42px 12px;text-align:center;color:var(--muted);font-size:13px}.report-chart-legend{padding:0 20px 16px;color:var(--muted);font-size:11px}.report-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--metric-sales)}@media(max-width:760px){.reporting-charts{grid-template-columns:1fr}.report-chart-head{padding:16px 16px 8px}}
+ .manager-period-toolbar{display:flex;align-items:center;justify-content:flex-end;margin:0 0 14px}.manager-date-filter{position:relative;z-index:20}.manager-date-filter-trigger{display:flex;align-items:center;gap:11px;min-width:225px;padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);text-align:left;cursor:pointer}.manager-date-filter-trigger:hover{border-color:var(--accent)}.manager-date-filter-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--surface-2,var(--surface));color:var(--accent);font-size:20px}.manager-date-filter-copy{display:grid;gap:3px;flex:1}.manager-date-filter-copy small{font-size:10px;color:var(--muted);font-weight:600}.manager-date-filter-copy strong{font-size:12px;font-weight:650}.manager-date-filter-chevron{color:var(--muted);font-size:17px}.manager-date-filter-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(390px,calc(100vw - 36px));padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 16px 45px rgba(0,0,0,.22)}.manager-date-filter-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.manager-period-control{display:grid;gap:6px;min-width:0}.manager-period-control label{font-size:11px;color:var(--muted);font-weight:650}.manager-period-control input{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}.manager-date-filter-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.manager-date-filter-footer span{font-size:11px;color:var(--muted)}.manager-date-filter-footer button{min-height:36px}@media(max-width:620px){.manager-period-toolbar{justify-content:stretch}.manager-date-filter{width:100%}.manager-date-filter-trigger{width:100%}.manager-date-filter-panel{left:0;right:auto;width:100%}.manager-date-filter-fields{grid-template-columns:1fr}}.overview-insights{display:grid;gap:14px}.overview-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.overview-section-heading h2{margin:0;font-size:16px;font-weight:650}.overview-section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}.overview-period{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px}.overview-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.overview-insight-card{position:relative;overflow:hidden;min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}.overview-insight-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric-insights)}.overview-insight-card:nth-child(2):before{background:var(--metric-sales)}.overview-insight-card:nth-child(3):before{background:var(--metric-orders)}.overview-insight-label{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}.overview-insight-card strong{display:block;margin-top:9px;font-size:25px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.overview-insight-card p{margin:7px 0 0;color:var(--muted);font-size:12px}.overview-insight-note{padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:12px}.overview-insight-note[data-tone=positive]{border-color:color-mix(in srgb,var(--ok) 28%,var(--line));color:var(--ok)}.overview-insight-note[data-tone=neutral]{color:var(--muted)}@media(max-width:760px){.overview-insight-grid{grid-template-columns:1fr}.overview-insight-card{padding:16px}}.reporting-charts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px}.report-chart{min-width:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}.report-chart-head{padding:18px 20px 8px}.report-chart-head h2{margin:0;font-size:15px;font-weight:650}.report-chart-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.report-chart-body{padding:8px 16px 16px}.report-chart svg{display:block;width:100%;height:auto}.report-chart-empty{padding:42px 12px;text-align:center;color:var(--muted);font-size:13px}.report-chart-legend{padding:0 20px 16px;color:var(--muted);font-size:11px}.report-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--metric-sales)}@media(max-width:760px){.reporting-charts{grid-template-columns:1fr}.report-chart-head{padding:16px 16px 8px}}
 
 
 /* panels + tables */
@@ -429,12 +429,21 @@ body{letter-spacing:-.006em}
   </section>
   <div id="managerReportingWorkspace" class="ws" hidden>
    <div class="manager-period-toolbar" id="managerPeriodToolbar">
- <div class="manager-period-control"><label for="managerPeriodMode">Reporting period</label><select id="managerPeriodMode"><option value="day">Day</option><option value="week" selected>Week</option><option value="month">Month</option><option value="year">Year</option><option value="custom">Custom range</option></select></div>
- <div class="manager-period-control" id="managerAnchorControl"><label for="managerPeriodAnchor" id="managerAnchorLabel">Choose a date in the week</label><input id="managerPeriodAnchor" type="date"></div>
- <div class="manager-custom-range" id="managerCustomRange" hidden><div class="manager-period-control"><label for="managerPeriodStart">Start date</label><input id="managerPeriodStart" type="date"></div><div class="manager-period-control"><label for="managerPeriodEnd">End date</label><input id="managerPeriodEnd" type="date"></div></div>
- <div class="manager-period-nav"><button class="secondary" type="button" id="managerPeriodPrevious">‹</button><button class="secondary" type="button" id="managerPeriodNext">›</button><button class="secondary" type="button" id="managerPeriodApply">Apply</button></div>
- <p class="manager-period-caption" id="managerPeriodCaption" aria-live="polite">Loading selected reporting period…</p>
-</div>
+    <div class="manager-date-filter">
+     <button class="manager-date-filter-trigger" type="button" id="managerDateFilterToggle" aria-expanded="false" aria-controls="managerDateFilterPanel">
+      <span class="manager-date-filter-icon" aria-hidden="true">▦</span>
+      <span class="manager-date-filter-copy"><small>Date range</small><strong id="managerDateFilterLabel">Choose dates</strong></span>
+      <span class="manager-date-filter-chevron" aria-hidden="true">⌄</span>
+     </button>
+     <div class="manager-date-filter-panel" id="managerDateFilterPanel" hidden>
+      <div class="manager-date-filter-fields">
+       <div class="manager-period-control"><label for="managerPeriodStart">Start date</label><input id="managerPeriodStart" type="date"></div>
+       <div class="manager-period-control"><label for="managerPeriodEnd">End date</label><input id="managerPeriodEnd" type="date"></div>
+      </div>
+      <div class="manager-date-filter-footer"><span id="managerPeriodCaption" aria-live="polite">Select a date range</span><button class="secondary" type="button" id="managerPeriodApply">Apply</button></div>
+     </div>
+    </div>
+   </div>
    <div class="welcome"><div><h1 id="managerReportingTitle">Overview</h1><p id="managerReportingDescription">Verified settled sales for your active assigned branch.</p></div><button class="secondary" id="managerReportingRefresh" type="button">Refresh</button></div>
    <div class="stats">
     <div class="stat"><span>Sales Today</span><strong id="managerReportSalesToday">—</strong></div>
@@ -852,29 +861,63 @@ body{letter-spacing:-.006em}
   $("managerReportingMessage").textContent=message;
   $("managerReportingDaily").innerHTML='<tr><td colspan="3" class="empty">'+esc(message)+'</td></tr>';
  }
- let managerReportPeriodMode="week",managerReportAnchorDate="",managerReportCustomStart="",managerReportCustomEnd="";
+ let managerReportStartDate="",managerReportEndDate="";
 function managerLocalDateString(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function managerTodayLocal(){return managerLocalDateString(new Date());}
-function managerShiftDate(value,amount,unit){const d=new Date(value+"T12:00:00");if(unit==="month")d.setMonth(d.getMonth()+amount);else if(unit==="year")d.setFullYear(d.getFullYear()+amount);else d.setDate(d.getDate()+amount);return managerLocalDateString(d);}
-function managerPeriodBounds(){const today=managerTodayLocal(),a=managerReportAnchorDate||today;let start=a,end=a,granularity="day";
- if(managerReportPeriodMode==="week"){const d=new Date(a+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));start=managerLocalDateString(d);end=managerShiftDate(start,6,"day");if(end>today)end=today;}
- else if(managerReportPeriodMode==="month"){start=a.slice(0,7)+"-01";const d=new Date(start+"T12:00:00");d.setMonth(d.getMonth()+1);d.setDate(0);end=managerLocalDateString(d);if(end>today)end=today;}
- else if(managerReportPeriodMode==="year"){start=a.slice(0,4)+"-01-01";end=a.slice(0,4)+"-12-31";if(end>today)end=today;granularity="month";}
- else if(managerReportPeriodMode==="custom"){start=managerReportCustomStart;end=managerReportCustomEnd;if(start&&end&&(new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000>90)granularity="month";}
- else granularity="hour";
- return {start,end,granularity};}
-function managerFormatPeriodLabel(start,end){if(!start||!end)return "Choose a valid reporting date range";const fmt={month:"short",day:"numeric",year:"numeric"},a=new Date(start+"T12:00:00"),b=new Date(end+"T12:00:00");return a.toLocaleDateString("en-US",fmt)+(start===end?"":" – "+b.toLocaleDateString("en-US",fmt));}
-function managerSyncPeriodControls(){const custom=managerReportPeriodMode==="custom";$("managerAnchorControl").hidden=custom;$("managerCustomRange").hidden=!custom;$("managerPeriodAnchor").value=managerReportAnchorDate;$("managerPeriodStart").value=managerReportCustomStart;$("managerPeriodEnd").value=managerReportCustomEnd;$("managerAnchorLabel").textContent=managerReportPeriodMode==="day"?"Select day":managerReportPeriodMode==="week"?"Choose a date in the week":managerReportPeriodMode==="month"?"Choose a date in the month":"Choose a date in the year";const b=managerPeriodBounds();$("managerPeriodCaption").textContent=managerFormatPeriodLabel(b.start,b.end);$("managerPeriodNext").disabled=b.end>=managerTodayLocal();}
-function managerInitPeriodControls(){if(managerReportAnchorDate)return;managerReportAnchorDate=managerTodayLocal();managerReportCustomEnd=managerTodayLocal();managerReportCustomStart=managerShiftDate(managerTodayLocal(),-6,"day");managerSyncPeriodControls();
- $("managerPeriodMode").addEventListener("change",()=>{managerReportPeriodMode=$("managerPeriodMode").value;managerSyncPeriodControls();});
- $("managerPeriodAnchor").addEventListener("change",()=>{managerReportAnchorDate=$("managerPeriodAnchor").value;managerSyncPeriodControls();});
- $("managerPeriodStart").addEventListener("change",()=>{managerReportCustomStart=$("managerPeriodStart").value;managerSyncPeriodControls();});
- $("managerPeriodEnd").addEventListener("change",()=>{managerReportCustomEnd=$("managerPeriodEnd").value;managerSyncPeriodControls();});
- $("managerPeriodApply").addEventListener("click",()=>loadManagerReporting(currentManagerPage).catch(e=>showManagerReportingError(e.message||"Unable to load reporting.")));
- $("managerPeriodPrevious").addEventListener("click",()=>managerMovePeriod(-1));$("managerPeriodNext").addEventListener("click",()=>managerMovePeriod(1));}
-function managerMovePeriod(dir){if(managerReportPeriodMode==="custom"){const a=managerReportCustomStart,b=managerReportCustomEnd;if(!a||!b)return;const span=Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000)+1;managerReportCustomStart=managerShiftDate(a,dir*span,"day");managerReportCustomEnd=managerShiftDate(b,dir*span,"day");}
- else{const unit=managerReportPeriodMode==="week"?"day":managerReportPeriodMode==="month"?"month":managerReportPeriodMode==="year"?"year":"day";managerReportAnchorDate=managerShiftDate(managerReportAnchorDate||managerTodayLocal(),managerReportPeriodMode==="week"?dir*7:dir,unit);}
- if(managerReportAnchorDate>managerTodayLocal())managerReportAnchorDate=managerTodayLocal();managerSyncPeriodControls();loadManagerReporting(currentManagerPage).catch(e=>showManagerReportingError(e.message||"Unable to load reporting."));}
+function managerTodayLocal(){
+ const timezone=activeBranch?.timezone||"UTC";
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+ return values.year+"-"+values.month+"-"+values.day;
+}
+function managerShiftDate(value,amount){const d=new Date(value+"T12:00:00");d.setDate(d.getDate()+amount);return managerLocalDateString(d);}
+function managerPeriodBounds(){
+ return {start:managerReportStartDate,end:managerReportEndDate,granularity:managerReportStartDate===managerReportEndDate?"hour":((new Date(managerReportEndDate+"T12:00:00")-new Date(managerReportStartDate+"T12:00:00"))/86400000)>90?"month":"day"};
+}
+function managerFormatPeriodLabel(start,end){
+ if(!start||!end)return "Choose dates";
+ const fmt={month:"short",day:"numeric",year:"numeric"},a=new Date(start+"T12:00:00"),b=new Date(end+"T12:00:00");
+ return a.toLocaleDateString("en-US",fmt)+(start===end?"":" – "+b.toLocaleDateString("en-US",fmt));
+}
+function managerSyncPeriodControls(){
+ $("managerPeriodStart").value=managerReportStartDate;
+ $("managerPeriodEnd").value=managerReportEndDate;
+ const label=managerFormatPeriodLabel(managerReportStartDate,managerReportEndDate);
+ $("managerDateFilterLabel").textContent=label;
+ $("managerPeriodCaption").textContent=label;
+ $("managerPeriodEnd").min=managerReportStartDate||"";
+ $("managerPeriodStart").max=managerReportEndDate||managerTodayLocal();
+}
+function managerInitPeriodControls(){
+ if(managerReportStartDate)return;
+ const today=managerTodayLocal();
+ managerReportEndDate=today;
+ managerReportStartDate=managerShiftDate(today,-29);
+ managerSyncPeriodControls();
+ $("managerDateFilterToggle").addEventListener("click",()=>{
+  const panel=$("managerDateFilterPanel"),open=panel.hidden;
+  panel.hidden=!open;
+  $("managerDateFilterToggle").setAttribute("aria-expanded",String(open));
+ });
+ $("managerPeriodStart").addEventListener("change",()=>{
+  managerReportStartDate=$("managerPeriodStart").value;
+  if(managerReportEndDate&&managerReportStartDate>managerReportEndDate)managerReportEndDate=managerReportStartDate;
+  managerSyncPeriodControls();
+ });
+ $("managerPeriodEnd").addEventListener("change",()=>{
+  managerReportEndDate=$("managerPeriodEnd").value;
+  if(managerReportStartDate&&managerReportEndDate<managerReportStartDate)managerReportStartDate=managerReportEndDate;
+  managerSyncPeriodControls();
+ });
+ $("managerPeriodApply").addEventListener("click",()=>{
+  const selected=managerPeriodBounds(),today=managerTodayLocal();
+  if(!selected.start||!selected.end||selected.start>selected.end){showManagerReportingError("Choose a valid start and end date.");return;}
+  if(selected.end>today){showManagerReportingError("The end date cannot be in the future for this branch.");return;}
+  if((new Date(selected.end+"T12:00:00")-new Date(selected.start+"T12:00:00"))/86400000>1826){showManagerReportingError("Choose a date range of five years or less.");return;}
+  $("managerDateFilterPanel").hidden=true;
+  $("managerDateFilterToggle").setAttribute("aria-expanded","false");
+  loadManagerReporting(currentManagerPage).catch(error=>showManagerReportingError(error.message||"Unable to load reporting."));
+ });
+}
 function renderManagerOverviewInsights(daily,currency){
  const rows=Array.isArray(daily)?daily:[];
  const total=rows.reduce((sum,row)=>sum+Math.max(0,Number(row.sales)||0),0);
@@ -915,7 +958,6 @@ async function loadManagerReporting(moduleKey=currentManagerPage){
   $("managerReportingDaily").innerHTML='<tr><td colspan="3" class="empty">Loading verified reporting data…</td></tr>';
   managerInitPeriodControls();const selected=managerPeriodBounds();
   if(!selected.start||!selected.end||selected.start>selected.end)throw new Error("Choose a valid start and end date.");
-  if(selected.end>managerTodayLocal())throw new Error("Future dates are not available in reporting.");
   if((new Date(selected.end+"T12:00:00")-new Date(selected.start+"T12:00:00"))/86400000>1826)throw new Error("Choose a reporting range of five years or less.");
   const {data,error}=await sb.rpc("edmel_get_manager_sales_summary",{
    p_restaurant_id:RESTAURANT_ID,p_branch_id:branchId,p_module:moduleKey,
