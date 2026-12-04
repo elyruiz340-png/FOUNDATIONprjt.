@@ -46,7 +46,7 @@ td .primary,td .secondary,td .danger{height:32px;padding:0 12px}
 #loginView{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login-card{width:min(400px,100%);padding:36px 32px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}
 .login-card .primary{height:44px}
-.login-methods{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.login-methods button{height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600}.login-methods button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.login-recovery-links{display:flex;justify-content:space-between;gap:12px;margin:2px 0 14px}.login-recovery-links .text-link{padding:4px 0}
 .brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18px}
 
 /* manager password setup */
@@ -567,23 +567,12 @@ body{letter-spacing:-.006em}
   <div class="brand-mark">E</div>
   <h1>Manager Sign In</h1>
   <p class="sub">Access your assigned branch and manage your team.</p>
-  <div class="login-methods" role="group" aria-label="Sign-in method">
-   <button type="button" id="pinModeButton" class="active" aria-pressed="true">PIN</button>
-   <button type="button" id="passwordModeButton" aria-pressed="false">Password</button>
-  </div>
-  <div id="pinLoginFields">
-   <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" maxlength="80" required></div>
-   <div class="field"><label for="pin">6-Digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="current-password" required></div>
-  </div>
-  <button type="button" class="text-link" id="forgotPinButton">Forgot PIN?</button>
-  <div id="passwordLoginFields" hidden>
-   <div class="field"><label for="managerEmailLogin">Username or Email</label><input id="managerEmailLogin" type="text" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-   <div class="field"><label for="managerPasswordLogin">Password</label><input id="managerPasswordLogin" type="password" autocomplete="current-password"></div>
-   <button type="button" class="text-link" id="forgotPasswordButton">Forgot password?</button>
-  </div>
+  <div class="field"><label for="username">Username</label><input id="username" type="text" autocomplete="username" maxlength="80" autocapitalize="none" spellcheck="false" required></div>
+  <div class="field"><label for="credential">PIN or Password</label><input id="credential" type="password" autocomplete="current-password" maxlength="128" required></div>
+  <div class="login-recovery-links"><button type="button" class="text-link" id="forgotPinButton">Forgot PIN?</button><button type="button" class="text-link" id="forgotPasswordButton">Forgot password?</button></div>
   <button class="primary" id="loginButton" type="submit" style="width:100%">Sign In</button>
   <div class="message" id="loginMessage" role="alert"></div>
-  <p class="note">Manager access is limited to assigned branches and permissions. Existing PIN accounts can continue using PIN sign-in.</p>
+  <p class="note">Manager access is limited to assigned branches and permissions. Your account determines whether PIN or password authentication is used.</p>
  </form>
 </section>
 <section id="passwordSetupView" class="hidden" style="min-height:100vh;place-items:center;padding:28px 18px">
@@ -959,7 +948,7 @@ body{letter-spacing:-.006em}
  const SUPABASE_KEY = "sb_publishable_PM2N85UZqFZqc-2XQ04IPg_ulOxQkt4";
  let RESTAURANT_ID = "";
  let RESTAURANT_SLUG = "";
- let loginMode = "pin";
+
  const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"edmel-manager-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   window.EDMELInvokeLocationCache = body => sb.functions.invoke("edmel-global-location-cache",{body});
  const $ = id => document.getElementById(id);
@@ -2618,24 +2607,6 @@ async function loadManagerReporting(moduleKey=currentManagerPage){
   if(canPin)$("managerChangePinForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("managerUpdatedPin").value,c=$("managerConfirmUpdatedPin").value,b=$("managerChangePinSubmit"),m=$("managerChangePinMessage");if(!/^[0-9]{6}$/.test(p)||p!==c){m.textContent="Enter matching six-digit PINs.";return;}b.disabled=true;m.textContent="Updating PIN…";try{const {data,error}=await sb.functions.invoke("manager-account-security",{body:{action:"change_pin",restaurant_id:RESTAURANT_ID,current_pin:$("managerCurrentPin").value,new_pin:p}});if(error||!data?.success)throw new Error(data?.error||error?.message||"Unable to update PIN.");securitySuccess("Manager PIN updated. The Owner/Admin security alert has been recorded.");}catch(ex){m.textContent=ex.message||"Unable to update PIN.";b.disabled=false;}});
  }
  
- function setLoginMode(mode){
-  loginMode=mode==="password"?"password":"pin";
-  $("pinLoginFields").hidden=loginMode!=="pin";
-  $("passwordLoginFields").hidden=loginMode!=="password";
-  $("username").required=loginMode==="pin";
-  $("pin").required=loginMode==="pin";
-  $("managerEmailLogin").required=loginMode==="password";
-  $("managerPasswordLogin").required=loginMode==="password";
-  $("pinModeButton").classList.toggle("active",loginMode==="pin");
-  $("passwordModeButton").classList.toggle("active",loginMode==="password");
-  $("pinModeButton").setAttribute("aria-pressed",String(loginMode==="pin"));
-  $("passwordModeButton").setAttribute("aria-pressed",String(loginMode==="password"));
-  $("loginMessage").textContent="";
-  $("forgotPinButton").hidden=loginMode!=="pin";
-  $("forgotPasswordButton").hidden=loginMode!=="password";
- }
- $("pinModeButton").addEventListener("click",()=>setLoginMode("pin"));
- $("passwordModeButton").addEventListener("click",()=>setLoginMode("password"));
  const updatePasswordStrength=()=>{
   const value=$("managerNewPassword").value;
   const bar=$("passwordStrengthBar"),label=$("passwordStrengthText");
@@ -2669,28 +2640,22 @@ async function loadManagerReporting(moduleKey=currentManagerPage){
  $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();const button=$("loginButton");
   button.disabled=true;button.textContent="Verifying...";$("loginMessage").textContent="";
+  const username=$("username").value.trim(),credential=$("credential").value;
   try{
-   if(loginMode==="password"){
-    const identifier=$("managerEmailLogin").value.trim(),password=$("managerPasswordLogin").value;
-    if(!identifier||!password)throw new Error("Enter your Manager username or email and password.");
-    const {data,error}=await sb.functions.invoke("manager-password-login",{body:{identifier,password}});
-    if(error||!data?.access_token||!data?.refresh_token)throw new Error(data?.error||error?.message||"Invalid username/email or password.");
+   if(!username||!credential)throw new Error("Enter your username and PIN or password.");
+   const {data,error}=await sb.functions.invoke("manager-unified-login",{body:{username,credential}});
+   if(error)throw new Error(data?.error||error.message||"Unable to verify your Manager login.");
+   if(data?.auth_type==="password"&&data.access_token&&data.refresh_token){
     const {data:sessionData,error:sessionError}=await sb.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
     if(sessionError||!sessionData?.session)throw new Error("Unable to establish your Manager session. Please try again.");
-    $("managerEmailLogin").value="";
-    $("managerPasswordLogin").value="";
-    await bootstrap();
+   }else if(data?.auth_type==="pin"&&data.token_hash){
+    const {data:sessionData,error:sessionError}=await sb.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
+    if(sessionError||!sessionData?.session)throw new Error(sessionError?.message||"Authentication could not be completed.");
    }else{
-    const username=$("username").value.trim(),pin=$("pin").value;
-    if(!username||!/^[0-9]{6}$/.test(pin))throw new Error("Enter your username and six-digit PIN.");
-    const response=await fetch(SUPABASE_URL+"/functions/v1/cashier-login",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({username,pin,expected_position:"manager"})});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok||!result.token_hash)throw new Error(result.error||"Invalid username or PIN.");
-    const {data,error}=await sb.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
-    if(error||!data?.session)throw new Error(error?.message||"Authentication could not be completed.");
-    $("pin").value="";
-    await bootstrap();
+    throw new Error(data?.error||"Invalid username or PIN/password.");
    }
+   $("username").value="";$("credential").value="";
+   await bootstrap();
   }catch(error){await sb.auth.signOut({scope:"local"});showLogin(error.message||"Unable to sign in.");}
   finally{button.disabled=false;button.textContent="Sign In";}
  });
