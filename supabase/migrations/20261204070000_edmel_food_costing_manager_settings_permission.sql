@@ -27,6 +27,31 @@ BEGIN
     RAISE EXCEPTION 'Could not safely extend the branch settings permission allowlist';
   END IF;
 
+  v_old := $old$
+          IF v_setting_action.value = 'true'::jsonb
+             AND v_setting_action.key <> 'view'
+             AND coalesce((v_setting_group.value->>'view')::boolean,false) IS NOT TRUE THEN
+            RAISE EXCEPTION 'View permission is required for other settings actions' USING ERRCODE = '22023';
+          END IF;
+$old$;
+  v_new := $new$
+          IF v_setting_group.key = 'food_costing'
+             AND v_setting_action.key <> 'view'
+             AND v_setting_action.value = 'true'::jsonb THEN
+            RAISE EXCEPTION 'Food Costing permissions are view-only until the management workflow is enabled' USING ERRCODE = '22023';
+          END IF;
+          IF v_setting_action.value = 'true'::jsonb
+             AND v_setting_action.key <> 'view'
+             AND coalesce((v_setting_group.value->>'view')::boolean,false) IS NOT TRUE THEN
+            RAISE EXCEPTION 'View permission is required for other settings actions' USING ERRCODE = '22023';
+          END IF;
+$new$;
+
+  IF position(v_old IN v_def) = 0 THEN
+    RAISE EXCEPTION 'Could not locate the branch settings action validation block';
+  END IF;
+  v_def := replace(v_def, v_old, v_new);
+
   EXECUTE v_def;
 END;
 $patch$;
