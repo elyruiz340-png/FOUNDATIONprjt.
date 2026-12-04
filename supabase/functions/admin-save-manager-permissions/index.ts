@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
     // The database RPC remains the authoritative validator and atomic writer.
     const allowedSettingsGroups = new Set([
       "business_profile", "tax", "service_charge",
-      "discounts_vouchers", "payment_methods", "receipt_settings",
+      "discounts_vouchers", "payment_methods", "receipt_settings", "food_costing",
     ]);
     const allowedSettingsActions = new Set(["view", "manage", "request", "approve"]);
     for (const assignment of assignments) {
