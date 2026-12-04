@@ -947,10 +947,10 @@ function renderManagerOverviewInsights(daily,currency){
   $("managerOverviewBestDay").textContent="No sales yet";
   $("managerOverviewBestSales").textContent="No settled revenue recorded in this period";
  }
- const note=$("managerOverviewNote"),periodWord=managerPeriodBounds().granularity==="month"?"months":managerPeriodBounds().granularity==="hour"?"hours":"days";
- if(!rows.length||total<=0){note.textContent="No settled sales have been recorded in this selected period.";note.dataset.tone="neutral";}
- else if(active.length===rows.length){note.textContent="Settled orders were recorded in every "+periodWord.slice(0,-1)+" of this selected period.";note.dataset.tone="positive";}
- else{note.textContent="Settled orders were recorded in "+active.length+" of "+rows.length+" "+periodWord+" in this selected period.";note.dataset.tone="neutral";}
+ const note=$("managerOverviewNote"),noteText=note.querySelector("span:last-child"),periodWord=managerPeriodBounds().granularity==="month"?"months":managerPeriodBounds().granularity==="hour"?"hours":"days";
+ if(!rows.length||total<=0){noteText.textContent="No settled sales have been recorded in this selected period.";note.dataset.tone="neutral";}
+ else if(active.length===rows.length){noteText.textContent="Settled orders were recorded in every "+periodWord.slice(0,-1)+" of this selected period.";note.dataset.tone="positive";}
+ else{noteText.textContent="Settled orders were recorded in "+active.length+" of "+rows.length+" "+periodWord+" in this selected period.";note.dataset.tone="neutral";}
 }
 function renderManagerReportingCharts(daily,currency){
  const salesHost=$("managerSalesTrendChart"),ordersHost=$("managerPaidOrdersChart"),rows=Array.isArray(daily)?daily:[];
