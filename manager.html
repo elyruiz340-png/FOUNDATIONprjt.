@@ -367,6 +367,11 @@ body{letter-spacing:-.006em}
 .manager-analytics-heading{margin:4px 0 0}.reporting-charts{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:16px}.report-chart{border-radius:19px;box-shadow:0 7px 24px rgba(0,0,0,.045);transition:border-color .2s,transform .2s}.report-chart:hover{border-color:var(--line-strong)}.report-chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 21px 7px}.report-chart-head h2{margin-top:3px;font-size:17px;font-weight:750;letter-spacing:-.035em;text-transform:none}.report-chart-head p{font-size:11px}.report-chart-kicker{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.13em}.report-chart-symbol{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;font-size:18px;font-weight:800}.revenue-symbol{background:color-mix(in srgb,var(--metric-sales) 12%,var(--surface));color:var(--metric-sales)}.orders-symbol{background:color-mix(in srgb,var(--metric-orders) 12%,var(--surface));color:var(--metric-orders)}.report-chart-body{padding:8px 17px 13px}.report-chart svg{overflow:visible}.report-chart-legend{padding:0 21px 17px;font-size:10px;font-weight:600}.report-chart-legend i{width:8px;height:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--metric-sales) 12%,transparent)}#managerReportingDaily{font-variant-numeric:tabular-nums}#managerReportingDaily td:first-child{font-weight:600}#managerReportingDaily td:last-child{font-weight:700}#managerReportingDaily tr:hover{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}#managerReportingWorkspace>.permission-note{padding:13px 16px;border-radius:13px;line-height:1.6}
 :root[data-theme=glass] .manager-kpi-card,:root[data-theme=glass] .overview-insight-card,:root[data-theme=glass] .report-chart{background:rgba(255,255,255,.66);backdrop-filter:blur(18px)}
 @media(max-width:980px){.manager-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.reporting-charts{grid-template-columns:minmax(0,1fr) minmax(230px,.85fr)}}@media(max-width:760px){.reporting-charts{grid-template-columns:1fr}.overview-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-kpi-card{min-height:130px}}@media(max-width:560px){.manager-kpi-heading,.manager-analytics-heading{align-items:flex-start;flex-direction:column}.manager-live-indicator{display:none}.manager-overview-kpis{grid-template-columns:1fr 1fr;gap:9px}.manager-kpi-card{min-height:122px;padding:14px 12px 13px 15px}.manager-kpi-top>span:first-child{font-size:9px}.manager-kpi-icon{width:30px;height:30px}.manager-kpi-card strong{font-size:22px}.manager-kpi-card small{font-size:10px}.overview-insight-grid{grid-template-columns:1fr}.overview-insight-card{min-height:120px}.overview-section-heading{align-items:flex-start;flex-direction:column}.overview-period{align-self:flex-start}.report-chart-head{padding:17px 16px 7px}.report-chart-body{padding:8px 10px 12px}}
+
+/* Keep the reporting date control on the overview heading row */
+.welcome .manager-period-toolbar{flex:0 0 auto;justify-content:flex-end;margin:0;}
+.welcome .manager-date-filter-trigger{min-width:230px;}
+@media(max-width:700px){.welcome .manager-period-toolbar{width:100%;justify-content:flex-start}.welcome .manager-date-filter-trigger{min-width:min(260px,100%)}.welcome #managerReportingRefresh{align-self:flex-start}}
 </style>
 </head>
 <body>
@@ -438,23 +443,26 @@ body{letter-spacing:-.006em}
    <div class="permission-note" id="modulePermissionNote">Access is restricted to your assigned branch. Operational data and actions will be enabled only after their branch-scoped integrations are verified.</div>
   </section>
   <div id="managerReportingWorkspace" class="ws" hidden>
-   <div class="manager-period-toolbar" id="managerPeriodToolbar">
-    <div class="manager-date-filter">
-     <button class="manager-date-filter-trigger" type="button" id="managerDateFilterToggle" aria-expanded="false" aria-controls="managerDateFilterPanel">
-      <span class="manager-date-filter-icon" aria-hidden="true">▦</span>
-      <span class="manager-date-filter-copy"><small>Date range</small><strong id="managerDateFilterLabel">Choose dates</strong></span>
-      <span class="manager-date-filter-chevron" aria-hidden="true">⌄</span>
-     </button>
-     <div class="manager-date-filter-panel" id="managerDateFilterPanel" hidden>
-      <div class="manager-date-filter-fields">
-       <div class="manager-period-control"><label for="managerPeriodStart">Start date</label><input id="managerPeriodStart" type="date"></div>
-       <div class="manager-period-control"><label for="managerPeriodEnd">End date</label><input id="managerPeriodEnd" type="date"></div>
+   <div class="welcome">
+    <div><h1 id="managerReportingTitle">Overview</h1><p id="managerReportingDescription">Verified settled sales for your active assigned branch.</p></div>
+    <div class="manager-period-toolbar" id="managerPeriodToolbar">
+     <div class="manager-date-filter">
+      <button class="manager-date-filter-trigger" type="button" id="managerDateFilterToggle" aria-expanded="false" aria-controls="managerDateFilterPanel">
+       <span class="manager-date-filter-icon" aria-hidden="true">▦</span>
+       <span class="manager-date-filter-copy"><small>Date range</small><strong id="managerDateFilterLabel">Choose dates</strong></span>
+       <span class="manager-date-filter-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="manager-date-filter-panel" id="managerDateFilterPanel" hidden>
+       <div class="manager-date-filter-fields">
+        <div class="manager-period-control"><label for="managerPeriodStart">Start date</label><input id="managerPeriodStart" type="date"></div>
+        <div class="manager-period-control"><label for="managerPeriodEnd">End date</label><input id="managerPeriodEnd" type="date"></div>
+       </div>
+       <div class="manager-date-filter-footer"><span id="managerPeriodCaption" aria-live="polite">Select a date range</span><button class="secondary" type="button" id="managerPeriodApply">Apply</button></div>
       </div>
-      <div class="manager-date-filter-footer"><span id="managerPeriodCaption" aria-live="polite">Select a date range</span><button class="secondary" type="button" id="managerPeriodApply">Apply</button></div>
      </div>
     </div>
+    <button class="secondary" id="managerReportingRefresh" type="button">Refresh</button>
    </div>
-   <div class="welcome"><div><h1 id="managerReportingTitle">Overview</h1><p id="managerReportingDescription">Verified settled sales for your active assigned branch.</p></div><button class="secondary" id="managerReportingRefresh" type="button">Refresh</button></div>
    <section class="manager-kpi-section" aria-label="Branch performance metrics">
     <div class="manager-kpi-heading"><div><span class="manager-eyebrow">AT A GLANCE</span><h2>Branch snapshot</h2><p>Live figures for today and your selected reporting period.</p></div><span class="manager-live-indicator"><i></i> Branch data</span></div>
     <div class="stats manager-overview-kpis">
