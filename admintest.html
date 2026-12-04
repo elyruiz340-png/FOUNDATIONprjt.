@@ -3615,10 +3615,11 @@ async function loadFoodCostingData(force=false){
    sb.from('food_cost_ingredient_categories').select('id,restaurant_id,name,description,is_active').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('name'),
    sb.from('food_cost_ingredients').select('id,restaurant_id,category_id,name,base_unit,catalog_scope,sharing_mode,owner_branch_id,is_active,created_at').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('name'),
    sb.from('food_cost_branch_prices').select('id,restaurant_id,ingredient_id,branch_id,price_amount,price_unit,effective_from,updated_at').eq('restaurant_id',CURRENT_RESTAURANT_ID),
-   sb.from('food_cost_ingredient_branch_access').select('ingredient_id,branch_id').eq('restaurant_id',CURRENT_RESTAURANT_ID)
+   sb.from('food_cost_ingredient_branch_access').select('ingredient_id,branch_id').eq('restaurant_id',CURRENT_RESTAURANT_ID),
+   sb.from('restaurants').select('currency').eq('id',CURRENT_RESTAURANT_ID).maybeSingle()
   ]);
-  if(cr.error)throw cr.error;if(ir.error)throw ir.error;if(pr.error)throw pr.error;if(ar.error)throw ar.error;
-  FC_CATEGORIES=cr.data||[];FC_INGREDIENTS=ir.data||[];FC_PRICES=pr.data||[];FC_BRANCH_ACCESS=ar.data||[];FC_LOADED=true;
+  if(cr.error)throw cr.error;if(ir.error)throw ir.error;if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(rr.error)throw rr.error;
+  FC_CURRENCY=rr.data?.currency||'PHP';FC_CATEGORIES=cr.data||[];FC_INGREDIENTS=ir.data||[];FC_PRICES=pr.data||[];FC_BRANCH_ACCESS=ar.data||[];FC_LOADED=true;
  }catch(ex){FC_ERROR=ex.message||'Unable to load ingredient data.';FC_LOADED=false;}
  finally{FC_LOADING=false;}
  if(S.page==='settings'&&S.settingsSection==='foodcosting')render();
