@@ -3688,6 +3688,7 @@ settings:()=>{
   {id:'orders',name:'Orders & Transactions',desc:'Order types, statuses & checkout rules',group:'BUSINESS',icon:'receipt'},
   {id:'menu',name:'Menu & Categories',desc:'Menu visibility & item settings',group:'BUSINESS',icon:'menu'},
   {id:'inventory',name:'Inventory & Stock',desc:'Stock units & availability rules',group:'BUSINESS',icon:'box'},
+  {id:'foodcosting',name:'Food Costing & Recipe Management',desc:'Ingredients, recipes & menu cost analysis',group:'BUSINESS',icon:'spark'},
   {id:'tables',name:'Table Management & QR Codes',desc:'Tables, status & customer QR ordering',group:'BUSINESS',icon:'branch'},
   {id:'payments',name:'Payment Methods',desc:'Cash, QR, bank & online payments',group:'PAYMENTS & OPERATIONS',icon:'wallet'},
   {id:'tax',name:'Tax Settings',desc:'Business tax profile & jurisdiction',group:'PAYMENTS & OPERATIONS',icon:'receipt'},
@@ -3746,6 +3747,7 @@ settings:()=>{
  :active.id==='orders'?`<div class="bs-linked-page">${PG.orders()}</div>`
  :active.id==='menu'?`<div class="bs-linked-page">${menuPage()}</div>`
  :active.id==='inventory'?`<div class="bs-linked-page">${PG.inv()}</div>`
+ :active.id==='foodcosting'?`<section class="bs-panel"><div class="bs-panel-head"><div class="bs-head-icon">${I('spark',22)}</div><div class="bs-head-copy"><h3>Food Costing & Recipe Management</h3><p>Build ingredient costs, manage shared and branch-specific recipes, and understand menu profitability.</p></div></div><div class="g g2"><article class="card"><h3>Ingredients</h3><p class="mu">Ingredient catalog, base units, conversions and branch purchase prices.</p><span class="bd wn">Next phase</span></article><article class="card"><h3>Recipe Management</h3><p class="mu">Shared recipes, selected-branch publishing, independent recipes and branch overrides.</p><span class="bd wn">Next phase</span></article><article class="card"><h3>Food Cost Calculator</h3><p class="mu">Batch cost, serving yield, waste and cost per serving.</p><span class="bd wn">Next phase</span></article><article class="card"><h3>Menu Pricing</h3><p class="mu">Connect recipe costs with existing menu item selling prices.</p><span class="bd wn">Next phase</span></article><article class="card"><h3>Cost Analysis</h3><p class="mu">Food cost percentage, gross profit contribution and branch comparisons.</p><span class="bd wn">Next phase</span></article></div><div class="bs-coming-note"><b>Setup foundation is ready to be extended</b><span>This phase adds navigation and access control only. No ingredient records, recipes, prices or inventory quantities are created or changed yet.</span></div></section>`
  :active.id==='tables'?tableManagementPage()
  :active.id==='payments'?paymentMethodsPage()
  :active.id==='tax'?taxSettingsPage()
@@ -4772,7 +4774,8 @@ const BRANCH_SETTINGS_PERMISSION_GROUPS=[
   {key:'service_charge',label:'Service Charge',description:'Service charge configuration and rules.'},
   {key:'discounts_vouchers',label:'Discounts & Vouchers',description:'Discount rules, voucher settings and eligibility.'},
   {key:'payment_methods',label:'Payment Methods',description:'Enabled payment methods and payment configuration.'},
-  {key:'receipt_settings',label:'Receipt Settings',description:'Receipt layout, business details and customer-facing receipt options.'}
+  {key:'receipt_settings',label:'Receipt Settings',description:'Receipt layout, business details and customer-facing receipt options.'},
+  {key:'food_costing',label:'Food Costing & Recipes',description:'Ingredient costing, shared recipes and branch-specific recipe access.'}
 ];
 const BRANCH_SETTINGS_PERMISSION_ACTIONS=['view','manage','request','approve'];
 const MANAGER_PERMISSION_ACTIONS=['view','create','edit','delete','approve','manage'];
