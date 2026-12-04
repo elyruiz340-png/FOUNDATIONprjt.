@@ -4883,7 +4883,8 @@ function managerPermissionsEditor(manager,options={}){
       '<section class="card" style="padding:14px"><div style="margin-bottom:10px"><strong>Branch Settings Permissions</strong><p class="note" style="margin:4px 0 0">These permissions apply only to the selected branch settings groups. Request and approval actions follow the configured approval policy.</p></div>'+
       BRANCH_SETTINGS_PERMISSION_GROUPS.map(def=>{
         const current=settingsPermissions[def.key]||{};
-        const controls=BRANCH_SETTINGS_PERMISSION_ACTIONS.map(action=>{
+        const availableActions=def.key==='food_costing'?['view']:BRANCH_SETTINGS_PERMISSION_ACTIONS;
+        const controls=availableActions.map(action=>{
           const checked=current[action]===true;
           const label=action==='view'?'View':action==='manage'?'Manage':action==='request'?'Request':'Approve';
           return '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;font-size:12px"><input type="checkbox" data-branch-setting="'+def.key+'" data-setting-action="'+action+'" '+(checked?'checked':'')+'> '+label+'</label>';
