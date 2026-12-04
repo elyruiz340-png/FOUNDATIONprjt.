@@ -3125,28 +3125,43 @@ async function loadAdminBranches(){
   try{
     const restaurantId=CURRENT_RESTAURANT_ID;
     if(!restaurantId)throw new Error('Restaurant account could not be identified.');
-    const [branchResult,assignmentResult,staffResult]=await Promise.all([
-      sb.from('restaurant_branches').select('id,restaurant_id,name,code,timezone,address,country_code,state_province,city,district,postal_code,contact_number,email,website,locale,date_format,time_format,number_format,operating_hours,is_default,is_active,lifecycle_status,menu_catalog_mode,menu_source_branch_id,created_at,updated_at').eq('restaurant_id',restaurantId).order('is_default',{ascending:false}).order('name'),
-      sb.from('staff_branch_access').select('restaurant_user_id,restaurant_id,branch_id,is_active,created_at').eq('restaurant_id',restaurantId),
-      sb.from('restaurant_users').select('id,restaurant_id,display_name,full_name,position,role,is_active').eq('restaurant_id',restaurantId)
-    ]);
+
+    // Core branch records are required by the global filter and branch-dependent pages.
+    // Load and publish them before requesting optional branch-management metadata.
+    const branchResult=await sb.from('restaurant_branches')
+      .select('id,restaurant_id,name,code,timezone,address,country_code,state_province,city,district,postal_code,contact_number,email,website,locale,date_format,time_format,number_format,operating_hours,is_default,is_active,lifecycle_status,menu_catalog_mode,menu_source_branch_id,created_at,updated_at')
+      .eq('restaurant_id',restaurantId)
+      .order('is_default',{ascending:false})
+      .order('name');
     if(branchResult.error)throw branchResult.error;
-    if(assignmentResult.error)throw assignmentResult.error;
-    if(staffResult.error)throw staffResult.error;
+
     ADMIN_BRANCH_ROWS=branchResult.data||[];
-    ADMIN_BRANCH_ASSIGNMENTS=assignmentResult.data||[];
-    ADMIN_BRANCH_STAFF=staffResult.data||[];
     if(!ADMIN_BRANCH_ROWS.some(b=>b.id===ADMIN_BRANCH_SELECTED_ID)){
       ADMIN_BRANCH_SELECTED_ID=(ADMIN_BRANCH_ROWS.find(b=>b.is_default===true)||ADMIN_BRANCH_ROWS[0]||{}).id||'';
     }
     const activeBranchIds=ADMIN_BRANCH_ROWS.filter(b=>b.is_active===true).map(b=>b.id);
     if(ADMIN_GLOBAL_BRANCH_FILTER!=='all'&&!activeBranchIds.includes(ADMIN_GLOBAL_BRANCH_FILTER))ADMIN_GLOBAL_BRANCH_FILTER='all';
     ADMIN_BRANCH_LOADED=true;
-    await Promise.all([loadAdminBranchGovernance(),loadAdminBranchDrafts()]);
-    if(ADMIN_BRANCH_SELECTED_ID)await loadAdminBranchReadiness(ADMIN_BRANCH_SELECTED_ID);
     fillBr();
+
+    // These datasets support the Branch Management workspace, not the global branch selector.
+    // Their failure must not prevent already-loaded branches from being available elsewhere.
+    const metadataResults=await Promise.allSettled([
+      (async()=>{const result=await sb.from('staff_branch_access').select('restaurant_user_id,restaurant_id,branch_id,is_active,created_at').eq('restaurant_id',restaurantId);if(result.error)throw result.error;ADMIN_BRANCH_ASSIGNMENTS=result.data||[];})(),
+      (async()=>{const result=await sb.from('restaurant_users').select('id,restaurant_id,display_name,full_name,position,role,is_active').eq('restaurant_id',restaurantId);if(result.error)throw result.error;ADMIN_BRANCH_STAFF=result.data||[];})(),
+      loadAdminBranchGovernance(),
+      loadAdminBranchDrafts()
+    ]);
+    const metadataFailure=metadataResults.find(result=>result.status==='rejected');
+    if(metadataFailure)ADMIN_BRANCH_ERROR=metadataFailure.reason?.message||String(metadataFailure.reason||'Some branch-management details could not be loaded.');
+    if(ADMIN_BRANCH_SELECTED_ID){
+      try{await loadAdminBranchReadiness(ADMIN_BRANCH_SELECTED_ID);}
+      catch(error){ADMIN_BRANCH_ERROR=ADMIN_BRANCH_ERROR||error?.message||String(error);}
+    }
   }catch(error){
     ADMIN_BRANCH_ERROR=error?.message||String(error);
+    ADMIN_BRANCH_LOADED=false;
+    fillBr();
   }finally{
     ADMIN_BRANCH_LOADING=false;
     if(S.page==='branches')render();
