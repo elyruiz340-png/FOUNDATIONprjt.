@@ -1149,7 +1149,18 @@ function managerSettingsFields(data,group){
   return managerSettingsSection("Available payment methods","Payment options and their current branch status",content);
  }
  if(group==="food_costing"){
-  return managerSettingsSection("Food Costing & Recipe Management","Ingredient costing and recipe access for this branch",'<div class="manager-setting-empty">The Food Costing workspace is being prepared. Ingredient, recipe and branch-cost data will appear here when the feature phases are connected.</div>');
+  const ingredients=Array.isArray(data.ingredients)?data.ingredients:[];
+  const prices=Array.isArray(data.prices)?data.prices:[];
+  const categories=Array.isArray(data.categories)?data.categories:[];
+  const currency=data.currency||"PHP";
+  const money=value=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency}).format(Number(value||0));}catch(_){return Number(value||0).toFixed(2);}};
+  const rows=ingredients.map(item=>{
+   const category=categories.find(x=>x.id===item.category_id)?.name||"Uncategorized";
+   const price=prices.find(x=>x.ingredient_id===item.id);
+   const scope=item.catalog_scope==="shared"?"Shared":"Independent";
+   return '<article class="manager-setting-record"><div class="manager-setting-record-head"><div><h3>'+managerSettingsEscape(item.name)+'</h3><p>'+managerSettingsEscape(category)+' · '+managerSettingsEscape(item.base_unit)+' · '+scope+'</p></div>'+managerSettingsStatus(item.is_active)+'</div>'+managerSettingsFieldsGrid([managerSettingsField("Branch purchase price",price?money(price.price_amount)+" / "+price.price_unit:"No price recorded"),managerSettingsField("Effective date",price?.effective_from||null)])+'</article>';
+  }).join("");
+  return managerSettingsSection("Ingredients","Read-only ingredient catalog and purchase prices for your assigned branch",rows?'<div class="manager-setting-record-list">'+rows+'</div>':'<div class="manager-setting-empty">No active ingredients are available to this branch yet.</div>');
  }
  if(group==="receipt_settings"){
   const settings=data.settings&&typeof data.settings==="object"?data.settings:{};
@@ -1204,6 +1215,23 @@ async function loadManagerBusinessSettings(){
   if(!data||data.success!==true)throw new Error(def.label+": The effective branch configuration could not be confirmed.");
   return [def.key,data];
  }));
+ const foodCostingResult=results.find(([key])=>key==="food_costing");
+ if(foodCostingResult){
+  const [ingredientResult,priceResult,categoryResult,restaurantResult]=await Promise.all([
+   sb.from("food_cost_ingredients").select("id,name,category_id,base_unit,catalog_scope,is_active").eq("restaurant_id",RESTAURANT_ID).eq("is_active",true).order("name"),
+   sb.from("food_cost_branch_prices").select("ingredient_id,price_amount,price_unit,effective_from").eq("restaurant_id",RESTAURANT_ID).eq("branch_id",activeBranch.id),
+   sb.from("food_cost_ingredient_categories").select("id,name").eq("restaurant_id",RESTAURANT_ID).eq("is_active",true),
+   sb.from("restaurants").select("currency").eq("id",RESTAURANT_ID).maybeSingle()
+  ]);
+  if(ingredientResult.error)throw ingredientResult.error;
+  if(priceResult.error)throw priceResult.error;
+  if(categoryResult.error)throw categoryResult.error;
+  if(restaurantResult.error)throw restaurantResult.error;
+  foodCostingResult[1].ingredients=ingredientResult.data||[];
+  foodCostingResult[1].prices=priceResult.data||[];
+  foodCostingResult[1].categories=categoryResult.data||[];
+  foodCostingResult[1].currency=restaurantResult.data?.currency||"PHP";
+ }
  if(request!==managerBusinessSettingsRequest||currentManagerPage!=="settings"||activeBranch?.id!==results[0]?.[1]?.branch_id)return;
  managerBusinessSettingsData=Object.fromEntries(results);
  renderManagerSettingsNavigation(allowed);
