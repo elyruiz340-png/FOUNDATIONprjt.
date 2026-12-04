@@ -3603,7 +3603,7 @@ document.addEventListener('change',e=>{
 });
 
 /* PHASE 2 — FOOD COSTING INGREDIENT MANAGEMENT */
-let FC_INGREDIENTS=[],FC_CATEGORIES=[],FC_PRICES=[],FC_BRANCH_ACCESS=[],FC_LOADED=false,FC_LOADING=false,FC_ERROR='',FC_CURRENCY='PHP';
+let FC_INGREDIENTS=[],FC_CATEGORIES=[],FC_PRICES=[],FC_BRANCH_ACCESS=[],FC_LOADED=false,FC_LOADING=false,FC_ERROR='',FC_CURRENCY='PHP',FC_BRANCH_FILTER='all';
 function fcMoney(value){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:FC_CURRENCY||'PHP'}).format(Number(value||0))}catch(_){return Number(value||0).toFixed(2)}}
 function fcBranchName(id){return ADMIN_BRANCH_ROWS.find(b=>String(b.id)===String(id))?.name||'Unknown branch'}
 async function loadFoodCostingData(force=false){
@@ -3627,7 +3627,7 @@ function foodCostingPage(){
  if(!FC_LOADED&&!FC_LOADING){loadFoodCostingData();}
  if(FC_LOADING)return '<section class="bs-panel"><h3>Ingredient Management</h3><p class="mu">Loading ingredient catalog and branch prices…</p></section>';
  if(FC_ERROR)return '<section class="bs-panel"><h3>Ingredient Management</h3><p class="note">'+esc(FC_ERROR)+'</p><button class="btn" data-a="fc-refresh">Retry</button></section>';
- const branchFilter=ADMIN_GLOBAL_BRANCH_FILTER||'all';
+ const branchFilter=FC_BRANCH_FILTER||'all';
  const visible=FC_INGREDIENTS.filter(x=>branchFilter==='all'
   ?true
   :(x.catalog_scope==='independent'?x.owner_branch_id===branchFilter:(x.sharing_mode==='all_branches'||FC_BRANCH_ACCESS.some(a=>a.ingredient_id===x.id&&a.branch_id===branchFilter))));
@@ -3645,7 +3645,7 @@ function openFoodIngredientForm(id=''){
  const cats=FC_CATEGORIES.filter(c=>c.is_active);
  const branches=ADMIN_BRANCH_ROWS.filter(b=>b.is_active);
  const selected=FC_BRANCH_ACCESS.filter(a=>a.ingredient_id===id).map(a=>a.branch_id);
- L.innerHTML='<div class="bk" data-a="close"></div><form class="md" id="fcIngredientForm" role="dialog" aria-modal="true" aria-label="Ingredient form"><h3>'+(x?'Edit Ingredient':'Add Ingredient')+'</h3><div class="fl"><label>Ingredient Name *</label><input name="name" required maxlength="120" value="'+esc(x?.name||'')+'"></div><div class="fl"><label>Category</label><select name="category_id"><option value="">Uncategorized</option>'+cats.map(c=>'<option value="'+c.id+'" '+(x?.category_id===c.id?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></div><div class="fl"><label>Base Unit *</label><select name="base_unit" required>'+['kg','g','L','ml','pcs'].map(u=>'<option value="'+u+'" '+((x?.base_unit||'kg')===u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div class="fl"><label>Catalog Type *</label><select name="catalog_scope" id="fcCatalogScope"><option value="shared" '+(!x||x.catalog_scope==='shared'?'selected':'')+'>Shared</option><option value="independent" '+(x?.catalog_scope==='independent'?'selected':'')+'>Independent (one branch)</option></select></div><div class="fl" id="fcSharedModeWrap"><label>Shared With *</label><select name="sharing_mode" id="fcSharingMode"><option value="all_branches" '+(x?.sharing_mode==='all_branches'?'selected':'')+'>All active branches</option><option value="selected_branches" '+(x?.sharing_mode==='selected_branches'?'selected':'')+'>Selected branches only</option></select></div><div class="fl" id="fcOwnerBranchWrap"><label>Owning Branch *</label><select name="owner_branch_id"><option value="">Select branch</option>'+branches.map(b=>'<option value="'+b.id+'" '+(x?.owner_branch_id===b.id?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div><div class="fl" id="fcSelectedBranchesWrap"><label>Available in branches *</label><div class="g g2">'+branches.map(b=>'<label><input type="checkbox" name="branch_ids" value="'+b.id+'" '+(selected.includes(b.id)?'checked':'')+'> '+esc(b.name)+'</label>').join('')+'</div></div><div class="tb"><button type="submit" class="btn pri">Save Ingredient</button><button type="button" class="btn" data-a="close">Cancel</button></div></form>';
+ L.innerHTML='<div class="bk" data-a="close"></div><form class="md" id="fcIngredientForm" data-id="\${x?.id||''}" role="dialog" aria-modal="true" aria-label="Ingredient form"><h3>'+(x?'Edit Ingredient':'Add Ingredient')+'</h3><div class="fl"><label>Ingredient Name *</label><input name="name" required maxlength="120" value="'+esc(x?.name||'')+'"></div><div class="fl"><label>Category</label><select name="category_id"><option value="">Uncategorized</option>'+cats.map(c=>'<option value="'+c.id+'" '+(x?.category_id===c.id?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></div><div class="fl"><label>Base Unit *</label><select name="base_unit" required>'+['kg','g','L','ml','pcs'].map(u=>'<option value="'+u+'" '+((x?.base_unit||'kg')===u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div class="fl"><label>Catalog Type *</label><select name="catalog_scope" id="fcCatalogScope"><option value="shared" '+(!x||x.catalog_scope==='shared'?'selected':'')+'>Shared</option><option value="independent" '+(x?.catalog_scope==='independent'?'selected':'')+'>Independent (one branch)</option></select></div><div class="fl" id="fcSharedModeWrap"><label>Shared With *</label><select name="sharing_mode" id="fcSharingMode"><option value="all_branches" '+(x?.sharing_mode==='all_branches'?'selected':'')+'>All active branches</option><option value="selected_branches" '+(x?.sharing_mode==='selected_branches'?'selected':'')+'>Selected branches only</option></select></div><div class="fl" id="fcOwnerBranchWrap"><label>Owning Branch *</label><select name="owner_branch_id"><option value="">Select branch</option>'+branches.map(b=>'<option value="'+b.id+'" '+(x?.owner_branch_id===b.id?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div><div class="fl" id="fcSelectedBranchesWrap"><label>Available in branches *</label><div class="g g2">'+branches.map(b=>'<label><input type="checkbox" name="branch_ids" value="'+b.id+'" '+(selected.includes(b.id)?'checked':'')+'> '+esc(b.name)+'</label>').join('')+'</div></div><div class="tb"><button type="submit" class="btn pri">Save Ingredient</button><button type="button" class="btn" data-a="close">Cancel</button></div></form>';
  const form=$('#fcIngredientForm'),scope=$('#fcCatalogScope'),mode=$('#fcSharingMode');
  const sync=()=>{const shared=scope.value==='shared';$('#fcSharedModeWrap').hidden=!shared;$('#fcOwnerBranchWrap').hidden=shared;$('#fcSelectedBranchesWrap').hidden=!(shared&&mode.value==='selected_branches');};
  scope.addEventListener('change',sync);mode.addEventListener('change',sync);sync();
@@ -3662,7 +3662,7 @@ async function saveFoodIngredient(e){
   let ingredientId=id;
   if(id){const r=await sb.from('food_cost_ingredients').update(payload).eq('id',id).eq('restaurant_id',CURRENT_RESTAURANT_ID).select('id').single();if(r.error)throw r.error;ingredientId=r.data.id;}
   else{const r=await sb.from('food_cost_ingredients').insert(payload).select('id').single();if(r.error)throw r.error;ingredientId=r.data.id;}
-  await sb.from('food_cost_ingredient_branch_access').delete().eq('restaurant_id',CURRENT_RESTAURANT_ID).eq('ingredient_id',ingredientId);
+  const removed=await sb.from('food_cost_ingredient_branch_access').delete().eq('restaurant_id',CURRENT_RESTAURANT_ID).eq('ingredient_id',ingredientId);if(removed.error)throw removed.error;
   if(scope==='shared'&&mode==='selected_branches'){
    const r=await sb.from('food_cost_ingredient_branch_access').insert(branchIds.map(branch_id=>({restaurant_id:CURRENT_RESTAURANT_ID,ingredient_id:ingredientId,branch_id})));
    if(r.error)throw r.error;
@@ -3701,7 +3701,7 @@ A['fc-category']=()=>openFoodCategoryForm();
 A['fc-price']=t=>openFoodPriceForm(t.dataset.id||'');
 A['fc-history']=t=>showFoodPriceHistory(t.dataset.id||'');
 A['fc-archive']=t=>archiveFoodIngredient(t.dataset.id||'');
-document.addEventListener('change',e=>{if(e.target.id==='fcBranchFilter'){ADMIN_GLOBAL_BRANCH_FILTER=e.target.value||'all';render();}});
+document.addEventListener('change',e=>{if(e.target.id==='fcBranchFilter'){FC_BRANCH_FILTER=e.target.value||'all';render();}});
 document.addEventListener('submit',e=>{if(e.target.id==='fcIngredientForm')saveFoodIngredient(e);else if(e.target.id==='fcCategoryForm')saveFoodCategory(e);else if(e.target.id==='fcPriceForm')saveFoodPrice(e);});
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){A[t.dataset.a](t,e)}});
