@@ -1217,7 +1217,7 @@ async function loadManagerBusinessSettings(){
  }));
  const foodCostingResult=results.find(([key])=>key==="food_costing");
  if(foodCostingResult){
-  const [ingredientResult,priceResult,categoryResult,restaurantResult]=await Promise.all([
+  const [ingredientResult,priceResult,categoryResult,restaurantResult,accessResult]=await Promise.all([
    sb.from("food_cost_ingredients").select("id,name,category_id,base_unit,catalog_scope,is_active").eq("restaurant_id",RESTAURANT_ID).eq("is_active",true).order("name"),
    sb.from("food_cost_branch_prices").select("ingredient_id,price_amount,price_unit,effective_from").eq("restaurant_id",RESTAURANT_ID).eq("branch_id",activeBranch.id),
    sb.from("food_cost_ingredient_categories").select("id,name").eq("restaurant_id",RESTAURANT_ID).eq("is_active",true),
@@ -1228,7 +1228,7 @@ async function loadManagerBusinessSettings(){
   if(categoryResult.error)throw categoryResult.error;
   if(restaurantResult.error)throw restaurantResult.error;
   const effectiveData=foodCostingResult[1].effective_data&&typeof foodCostingResult[1].effective_data==="object"?foodCostingResult[1].effective_data:{};
-  effectiveData.ingredients=ingredientResult.data||[];
+  effectiveData.ingredients=(ingredientResult.data||[]).filter(item=>item.catalog_scope==="independent"?item.owner_branch_id===activeBranch.id:(item.sharing_mode==="all_branches"||visibleIngredientIds.has(item.id)));
   effectiveData.prices=priceResult.data||[];
   effectiveData.categories=categoryResult.data||[];
   effectiveData.currency=restaurantResult.data?.currency||"PHP";
