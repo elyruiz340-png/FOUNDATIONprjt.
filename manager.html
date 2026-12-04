@@ -1227,10 +1227,12 @@ async function loadManagerBusinessSettings(){
   if(priceResult.error)throw priceResult.error;
   if(categoryResult.error)throw categoryResult.error;
   if(restaurantResult.error)throw restaurantResult.error;
-  foodCostingResult[1].ingredients=ingredientResult.data||[];
-  foodCostingResult[1].prices=priceResult.data||[];
-  foodCostingResult[1].categories=categoryResult.data||[];
-  foodCostingResult[1].currency=restaurantResult.data?.currency||"PHP";
+  const effectiveData=foodCostingResult[1].effective_data&&typeof foodCostingResult[1].effective_data==="object"?foodCostingResult[1].effective_data:{};
+  effectiveData.ingredients=ingredientResult.data||[];
+  effectiveData.prices=priceResult.data||[];
+  effectiveData.categories=categoryResult.data||[];
+  effectiveData.currency=restaurantResult.data?.currency||"PHP";
+  foodCostingResult[1].effective_data=effectiveData;
  }
  if(request!==managerBusinessSettingsRequest||currentManagerPage!=="settings"||activeBranch?.id!==results[0]?.[1]?.branch_id)return;
  managerBusinessSettingsData=Object.fromEntries(results);
