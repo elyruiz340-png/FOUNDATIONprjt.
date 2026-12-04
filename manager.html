@@ -377,25 +377,42 @@ body{letter-spacing:-.006em}
 .manager-settings-header h1{margin:5px 0;font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
 .manager-settings-header p{margin:0;color:var(--muted)}
 .manager-settings-context{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.manager-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.manager-setting-card{min-width:0;padding:17px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow,0 8px 24px #00000012)}
-.manager-setting-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
-.manager-setting-title{display:flex;align-items:center;gap:10px;min-width:0}
-.manager-setting-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--surface-2,var(--line));font-size:18px;flex:0 0 auto}
-.manager-setting-title h2{font-size:15px;margin:0}
-.manager-setting-title p{font-size:12px;color:var(--muted);margin:3px 0 0}
-.manager-setting-meta{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.manager-settings-layout{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:16px;align-items:start}
+.manager-settings-nav{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow,0 8px 24px #00000012);position:sticky;top:86px}
+.manager-settings-nav button{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:9px 11px;text-align:left;color:var(--text);background:transparent;border:1px solid transparent;border-radius:12px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.manager-settings-nav button:hover{background:var(--surface-2,var(--line))}
+.manager-settings-nav button[aria-current=page]{background:color-mix(in srgb,var(--accent) 11%,var(--surface));border-color:color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:inset 3px 0 0 var(--accent)}
+.manager-settings-nav-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--surface-2,var(--line));font-size:16px}
+.manager-settings-nav button[aria-current=page] .manager-settings-nav-icon{background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.manager-settings-nav-copy{display:grid;gap:3px;min-width:0}
+.manager-settings-nav-copy strong{font-size:12px;font-weight:700}
+.manager-settings-nav-copy small{font-size:10px;color:var(--muted);line-height:1.35}
+.manager-settings-main{min-width:0}
+.manager-settings-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.manager-setting-card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow,0 8px 24px #00000012)}
+.manager-setting-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.manager-setting-title{display:flex;align-items:center;gap:12px;min-width:0}
+.manager-setting-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--surface-2,var(--line));font-size:19px;flex:0 0 auto}
+.manager-setting-title h2{font-size:17px;margin:0}
+.manager-setting-title p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.manager-setting-meta{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
 .manager-setting-chip{font-size:10px;font-weight:700;letter-spacing:.03em;border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:var(--muted)}
 .manager-setting-chip.active{color:var(--good,#26996e);border-color:color-mix(in srgb,var(--good,#26996e) 35%,var(--line))}
 .manager-setting-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.manager-setting-field{min-width:0;padding:10px 11px;border-radius:11px;background:var(--surface-2,rgba(127,127,127,.08))}
-.manager-setting-field small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.manager-setting-field{min-width:0;padding:12px 13px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08))}
+.manager-setting-field small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
 .manager-setting-field strong{display:block;font-size:12px;overflow-wrap:anywhere;font-weight:650}
-.manager-setting-empty{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px}
-.manager-setting-card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.manager-setting-empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+.manager-setting-card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.manager-settings-requests{margin-top:16px}
 .manager-settings-request-list{display:grid;gap:10px}
 .manager-settings-request{padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .manager-settings-request p{margin:4px 0 0;color:var(--muted);font-size:12px}
+:root[data-theme=glass] .manager-settings-nav,:root[data-theme=glass] .manager-setting-card,:root[data-theme=glass] .manager-settings-context,:root[data-theme=glass] .manager-settings-request{background:rgba(255,255,255,.58);border-color:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(1.45);box-shadow:0 12px 34px rgba(54,76,116,.09),inset 0 1px 0 rgba(255,255,255,.72)}
+:root[data-theme=glass] .manager-settings-nav button[aria-current=page]{background:rgba(255,255,255,.78);border-color:color-mix(in srgb,var(--accent) 38%,white)}
+:root[data-theme=glass] .manager-setting-field{background:rgba(255,255,255,.48)}
+@media(max-width:760px){.manager-settings-layout{grid-template-columns:1fr}.manager-settings-nav{position:static;display:flex;overflow-x:auto;gap:7px;padding:8px}.manager-settings-nav button{flex:0 0 190px;min-height:58px}.manager-settings-header{align-items:flex-start;flex-direction:column}.manager-settings-header button{align-self:flex-start}}
+@media(max-width:420px){.manager-setting-fields{grid-template-columns:1fr}.manager-settings-nav button{flex-basis:165px}}
 .manager-settings-editor-backdrop{position:fixed;inset:0;z-index:1000;background:#0009;display:grid;place-items:center;padding:18px}
 .manager-settings-editor{width:min(760px,100%);max-height:90vh;overflow:auto;background:var(--panel,var(--surface));color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 80px #0006}
 .manager-settings-editor textarea{width:100%;min-height:300px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -581,11 +598,16 @@ body{letter-spacing:-.006em}
     <button class="secondary" id="managerSettingsRefresh" type="button">Refresh</button>
    </div>
    <div class="manager-settings-context" id="managerSettingsContext"></div>
-   <div class="manager-settings-grid" id="managerSettingsGrid"><div class="empty">Loading authorized settings…</div></div>
-   <section class="panel manager-settings-requests" id="managerSettingsRequestsPanel" hidden>
-    <div class="panel-head"><div><h2>Change Requests</h2><p>Track requests you submitted and review requests you are authorized to approve.</p></div></div>
-    <div class="panel-body"><div id="managerSettingsRequests" class="manager-settings-request-list"></div></div>
-   </section>
+   <div class="manager-settings-layout">
+    <nav class="manager-settings-nav" id="managerSettingsNav" aria-label="Business settings categories"><div class="manager-setting-empty">Loading authorized categories…</div></nav>
+    <div class="manager-settings-main">
+     <div class="manager-settings-grid" id="managerSettingsGrid"><div class="empty">Loading authorized settings…</div></div>
+     <section class="panel manager-settings-requests" id="managerSettingsRequestsPanel" hidden>
+      <div class="panel-head"><div><h2>Change Requests</h2><p>Track requests you submitted and review requests you are authorized to approve.</p></div></div>
+      <div class="panel-body"><div id="managerSettingsRequests" class="manager-settings-request-list"></div></div>
+     </section>
+    </div>
+   </div>
   </section>
   <div id="managerReportingWorkspace" class="ws" hidden>
    <div class="welcome">
@@ -986,7 +1008,7 @@ const managerSettingDefinitions=[
  {key:"payment_methods",label:"Payment Methods",description:"Enabled payment options and fees.",icon:"💳"},
  {key:"receipt_settings",label:"Receipt Settings",description:"Receipt appearance and business details.",icon:"🖨️"}
 ];
-let managerBusinessSettingsRequest=0,managerBusinessSettingsData={},managerSettingsEditorGroup=null;
+let managerBusinessSettingsRequest=0,managerBusinessSettingsData={},managerSettingsEditorGroup=null,managerSettingsActiveGroup=null;
 function managerBranchSettingPermissions(){
  const root=ownPermissions&&typeof ownPermissions==="object"?ownPermissions:{};
  const nested=root.modules&&typeof root.modules==="object"?root.modules.branch_settings:null;
@@ -1039,16 +1061,23 @@ function managerSettingsFields(data,group){
 }
 function managerRenderSettingCard(def,config){
  const data=config?.effective_data&&typeof config.effective_data==="object"?config.effective_data:{};
- const fields=managerSettingsFields(data,def.key);
- const mode=config?.inheritance_mode||"inherit";
- const canManage=managerBranchSettingPermission(def.key,"manage");
- const canRequest=managerBranchSettingPermission(def.key,"request");
+ const fields=managerSettingsFields(data,def.key),mode=config?.inheritance_mode||"inherit";
+ const canManage=managerBranchSettingPermission(def.key,"manage"),canRequest=managerBranchSettingPermission(def.key,"request");
  const canSubmit=(canManage&&!config?.approval_required)||canRequest;
- const canApprove=managerBranchSettingPermission(def.key,"approve");
  const chips='<span class="manager-setting-chip">'+managerSettingsEscape(mode.toUpperCase())+'</span><span class="manager-setting-chip">Version '+Number(config?.version||0)+'</span>'+(config?.approval_required?'<span class="manager-setting-chip">Approval required</span>':'<span class="manager-setting-chip active">No approval required</span>');
  const fieldHtml=fields.length?'<div class="manager-setting-fields">'+fields.map(([label,value])=>'<div class="manager-setting-field"><small>'+managerSettingsEscape(label)+'</small><strong>'+managerSettingsEscape(value)+'</strong></div>').join("")+'</div>':'<div class="manager-setting-empty">No configuration has been recorded for this group.</div>';
  const action=canSubmit?'<div class="manager-setting-card-actions"><button type="button" class="secondary" data-manager-setting-edit="'+def.key+'">Propose changes</button></div>':(canManage&&config?.approval_required?'<div class="manager-setting-card-actions"><span class="note">Approval is required. Ask the Admin to enable Request permission.</span></div>':"");
  return '<article class="manager-setting-card"><div class="manager-setting-card-head"><div class="manager-setting-title"><span class="manager-setting-icon" aria-hidden="true">'+def.icon+'</span><div><h2>'+def.label+'</h2><p>'+def.description+'</p></div></div></div><div class="manager-setting-meta">'+chips+'</div>'+fieldHtml+action+'</article>';
+}
+function renderManagerSettingsNavigation(allowed){
+ const nav=$("managerSettingsNav");if(!nav)return;
+ if(!allowed.length){nav.innerHTML='<div class="manager-setting-empty">No categories available.</div>';return;}
+ if(!allowed.some(def=>def.key===managerSettingsActiveGroup))managerSettingsActiveGroup=allowed[0].key;
+ nav.innerHTML=allowed.map(def=>'<button type="button" data-manager-settings-group="'+def.key+'" aria-current="'+(def.key===managerSettingsActiveGroup?"page":"false")+'"><span class="manager-settings-nav-icon" aria-hidden="true">'+def.icon+'</span><span class="manager-settings-nav-copy"><strong>'+managerSettingsEscape(def.label)+'</strong><small>'+managerSettingsEscape(def.description)+'</small></span></button>').join("");
+}
+function renderManagerSettingsContent(allowed){
+ const def=allowed.find(item=>item.key===managerSettingsActiveGroup),host=$("managerSettingsGrid");if(!host)return;
+ host.innerHTML=def?managerRenderSettingCard(def,managerBusinessSettingsData[def.key]):'<div class="manager-setting-empty">Select an available settings category.</div>';
 }
 function showManagerBusinessSettingsError(message){
  const host=$("managerSettingsGrid");if(host)host.innerHTML='<div class="manager-setting-empty">'+managerSettingsEscape(message||"Unable to load Business Settings.")+'</div>';
@@ -1060,6 +1089,7 @@ async function loadManagerBusinessSettings(){
  $("managerSettingsTitle").textContent="Business Settings";
  $("managerSettingsDescription").textContent="Authorized configuration for "+(activeBranch.name||"your assigned branch")+".";
  $("managerSettingsContext").innerHTML='<strong>'+managerSettingsEscape(activeBranch.name||"Assigned branch")+'</strong><span class="manager-setting-chip">Only Admin-enabled groups are shown</span>';
+ renderManagerSettingsNavigation(allowed);
  if(!allowed.length){$("managerSettingsGrid").innerHTML='<div class="manager-setting-empty">No Business Settings groups have been enabled for your account. Contact the Owner or Admin.</div>';return;}
  $("managerSettingsGrid").innerHTML='<div class="empty">Loading authorized settings…</div>';
  const results=await Promise.all(allowed.map(async def=>{
@@ -1070,7 +1100,8 @@ async function loadManagerBusinessSettings(){
  }));
  if(request!==managerBusinessSettingsRequest||currentManagerPage!=="settings"||activeBranch?.id!==results[0]?.[1]?.branch_id)return;
  managerBusinessSettingsData=Object.fromEntries(results);
- $("managerSettingsGrid").innerHTML=allowed.map(def=>managerRenderSettingCard(def,managerBusinessSettingsData[def.key])).join("");
+ renderManagerSettingsNavigation(allowed);
+ renderManagerSettingsContent(allowed);
  await loadManagerBusinessSettingRequests(request);
 }
 async function loadManagerBusinessSettingRequests(request=managerBusinessSettingsRequest){
@@ -2391,6 +2422,15 @@ async function loadManagerReporting(moduleKey=currentManagerPage){
   managerReportingRequest++;managerReportingData=null;managerBusinessSettingsRequest++;managerBusinessSettingsData={};await endPresence();await startPresence(next.id);if(moduleAccess("staff","view"))await loadBranchData();else{staffRows=[];sessionRows=[];renderStaff();renderSessions();}renderManagerNavigation();
  });
  $("managerSettingsRefresh")?.addEventListener("click",()=>loadManagerBusinessSettings().catch(error=>showManagerBusinessSettingsError(error.message)));
+ $("managerSettingsNav")?.addEventListener("click",event=>{
+  const button=event.target.closest("[data-manager-settings-group]");if(!button)return;
+  const group=button.dataset.managerSettingsGroup;
+  if(!managerBranchSettingPermission(group,"view")||!managerBusinessSettingsData[group])return;
+  managerSettingsActiveGroup=group;
+  const allowed=managerSettingDefinitions.filter(def=>managerBranchSettingPermission(def.key,"view"));
+  renderManagerSettingsNavigation(allowed);
+  renderManagerSettingsContent(allowed);
+ });
  $("managerSettingsGrid")?.addEventListener("click",event=>{const button=event.target.closest("[data-manager-setting-edit]");if(button)openManagerSettingEditor(button.dataset.managerSettingEdit);});
  $("managerSettingsRequests")?.addEventListener("click",event=>{const button=event.target.closest("[data-manager-setting-review]");if(button)reviewManagerSettingRequest(button.dataset.managerSettingReview,button.dataset.decision).catch(error=>notify(error.message||"Unable to review request.",true));});
  document.addEventListener("click",event=>{
