@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
       .eq("role", "staff")
       .ilike("position", "manager")
       .eq("is_active", true)
-      .ilike("cashier_username", username)
+      .ilike("cashier_username", username.replace(/[\\%_]/g, "\\.ilike("cashier_username", username)"))
       .limit(2);
 
     if (profileError) {
