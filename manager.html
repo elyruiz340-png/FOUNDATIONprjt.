@@ -455,6 +455,26 @@ body{letter-spacing:-.006em}
 }
 
 
+/* Keep the complete reporting header above metric cards while its menu is open */
+#managerReportingWorkspace>.welcome{
+ position:relative;
+ z-index:120;
+ isolation:isolate;
+}
+#managerReportingWorkspace .manager-period-toolbar,
+#managerReportingWorkspace .manager-date-filter{
+ position:relative;
+ z-index:121;
+}
+#managerReportingWorkspace .manager-date-filter-panel{
+ z-index:122;
+}
+#managerReportingWorkspace .manager-kpi-section,
+#managerReportingWorkspace #managerOverviewSection,
+#managerReportingWorkspace #managerSalesDetailSection{
+ position:relative;
+ z-index:1;
+}
 /* Compact preset-based date range dropdown */
 #managerReportingWorkspace .manager-date-filter{position:relative;z-index:90}
 #managerReportingWorkspace .manager-date-filter-trigger{min-width:230px;min-height:48px;padding:6px 10px;gap:9px;border-radius:12px;background:var(--surface);transition:border-color .18s,box-shadow .18s}
