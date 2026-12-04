@@ -4653,7 +4653,7 @@ start=async function(){
   CURRENT_RESTAURANT_SLUG=selected.restaurant_slug||'';
   ADMIN_BRANCH_ROWS=[];ADMIN_BRANCH_ASSIGNMENTS=[];ADMIN_BRANCH_STAFF=[];
   ADMIN_BRANCH_LOADED=false;ADMIN_BRANCH_LOADING=false;ADMIN_BRANCH_ERROR='';ADMIN_BRANCH_SELECTED_ID='';
-  G.hidden=true;S.user=session.user.email;await loadAdminSecurityNotifications();await load();startAdminNotificationMonitor();
+  G.hidden=true;S.user=session.user.email;await loadAdminSecurityNotifications();await loadAdminBranches();fillBr();await load();startAdminNotificationMonitor();
 };
 const originalLoad=load;
 let STAFF_ROWS=[], staffLoadError='';
