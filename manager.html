@@ -402,6 +402,58 @@ body{letter-spacing:-.006em}
 .manager-settings-editor-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:760px){.manager-settings-grid{grid-template-columns:1fr}.manager-settings-header{align-items:flex-start;flex-direction:column}.manager-settings-header button{align-self:flex-start}}
 @media(max-width:420px){.manager-setting-fields{grid-template-columns:1fr}}
+
+/* Reporting workspace layout refinement */
+#managerReportingWorkspace>.welcome{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto auto;
+ align-items:center;
+ gap:12px 16px;
+ padding:4px 2px 18px;
+}
+#managerReportingWorkspace>.welcome>div:first-child{min-width:0}
+#managerReportingWorkspace>.welcome h1{font-size:clamp(27px,2.6vw,34px);line-height:1.15;letter-spacing:-.045em}
+#managerReportingWorkspace>.welcome p{max-width:560px;font-size:13px;line-height:1.55}
+#managerReportingWorkspace .manager-period-toolbar{margin:0;justify-content:flex-end}
+#managerReportingWorkspace .manager-date-filter{z-index:60}
+#managerReportingWorkspace .manager-date-filter-trigger{min-width:230px;min-height:48px}
+#managerReportingWorkspace .manager-date-filter-panel{z-index:70}
+#managerReportingWorkspace #managerReportingRefresh{min-width:88px;white-space:nowrap}
+#managerReportingWorkspace .manager-kpi-section,
+#managerReportingWorkspace #managerOverviewSection,
+#managerReportingWorkspace #managerSalesDetailSection{margin-top:18px}
+#managerReportingWorkspace .manager-kpi-heading{margin-bottom:10px}
+#managerReportingWorkspace .manager-overview-kpis,
+#managerReportingWorkspace .overview-insight-grid{gap:12px}
+#managerReportingWorkspace .reporting-charts{align-items:stretch;gap:14px}
+#managerReportingWorkspace .report-chart{min-height:0}
+#managerReportingWorkspace .report-chart-body{min-height:190px}
+#managerReportingWorkspace .manager-reporting-table-wrap{max-height:520px;overflow:auto}
+#managerReportingWorkspace .manager-reporting-table-wrap thead{position:sticky;top:0;z-index:2;background:var(--surface)}
+#managerReportingWorkspace .manager-reporting-table-wrap th{background:var(--surface)}
+@media(max-width:900px){
+ #managerReportingWorkspace>.welcome{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #managerReportingWorkspace>.welcome>div:first-child{grid-column:1/-1}
+ #managerReportingWorkspace .manager-period-toolbar{justify-content:flex-start}
+}
+@media(max-width:700px){
+ #managerReportingWorkspace>.welcome{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-bottom:14px}
+ #managerReportingWorkspace>.welcome>div:first-child{grid-column:1/-1}
+ #managerReportingWorkspace .manager-period-toolbar{width:auto;justify-content:flex-start}
+ #managerReportingWorkspace .manager-date-filter{width:auto}
+ #managerReportingWorkspace .manager-date-filter-trigger{width:auto;min-width:min(245px,calc(100vw - 145px))}
+ #managerReportingWorkspace #managerReportingRefresh{align-self:center}
+ #managerReportingWorkspace .manager-date-filter-panel{left:0;right:auto;width:min(360px,calc(100vw - 40px))}
+}
+@media(max-width:420px){
+ #managerReportingWorkspace>.welcome{grid-template-columns:minmax(0,1fr);align-items:stretch}
+ #managerReportingWorkspace>.welcome>div:first-child{grid-column:auto}
+ #managerReportingWorkspace .manager-period-toolbar,
+ #managerReportingWorkspace .manager-date-filter{width:100%}
+ #managerReportingWorkspace .manager-date-filter-trigger{width:100%;min-width:0}
+ #managerReportingWorkspace #managerReportingRefresh{justify-self:start}
+}
+
 </style>
 </head>
 <body>
@@ -527,7 +579,7 @@ body{letter-spacing:-.006em}
     <div class="manager-analytics-heading"><div><span class="manager-eyebrow">VISUAL REPORTING</span><h2>Sales analytics</h2><p>Explore settled revenue and paid order activity across your selected dates.</p></div></div><div class="reporting-charts" aria-label="Sales analytics charts"><section class="report-chart"><div class="report-chart-head"><div><span class="report-chart-kicker">REVENUE OVER TIME</span><h2>Sales trend</h2><p>Settled revenue across the selected period</p></div><span class="report-chart-symbol revenue-symbol">↗</span></div><div class="report-chart-body" id="managerSalesTrendChart"><div class="report-chart-empty">Loading sales trend…</div></div><div class="report-chart-legend"><i></i>Settled sales</div></section><section class="report-chart"><div class="report-chart-head"><div><span class="report-chart-kicker">ORDER ACTIVITY</span><h2>Paid orders</h2><p>Paid order volume across the selected period</p></div><span class="report-chart-symbol orders-symbol">▥</span></div><div class="report-chart-body" id="managerPaidOrdersChart"><div class="report-chart-empty">Loading order activity…</div></div><div class="report-chart-legend"><i></i>Paid orders</div></section></div>
     <section class="panel">
      <div class="panel-head"><div><h2>Daily Sales</h2><p id="managerReportingPeriod">Last 7 days, based on branch timezone and settled paid orders.</p></div></div>
-     <div class="panel-body"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Paid Orders</th><th>Sales</th></tr></thead><tbody id="managerReportingDaily"><tr><td colspan="3" class="empty">Loading verified reporting data…</td></tr></tbody></table></div></div>
+     <div class="panel-body"><div class="table-wrap manager-reporting-table-wrap"><table><thead><tr><th>Date</th><th>Paid Orders</th><th>Sales</th></tr></thead><tbody id="managerReportingDaily"><tr><td colspan="3" class="empty">Loading verified reporting data…</td></tr></tbody></table></div></div>
     </section>
    </div>
    <div class="permission-note">Only settled and paid orders are included in sales totals. Voided, cancelled and refunded orders are excluded. Figures are limited to the selected assigned branch.</div>
