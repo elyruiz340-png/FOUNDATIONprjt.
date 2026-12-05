@@ -2405,6 +2405,9 @@ html[data-ui="glass"][data-glass-adj="1"] :is(
 .fc-branch-checks input{width:auto}
 .fc-form-actions{margin-top:16px}
 @media(max-width:600px){.fc-toolbar{align-items:stretch}.fc-toolbar .fl{max-width:none}.fc-branch-checks{grid-template-columns:1fr}}
+
+/* Explicitly honor hidden state for conditional ingredient form fields. */
+#fcAvailabilityBranches[hidden],#fcAvailabilityOwner[hidden],#fcSharingModeWrap[hidden]{display:none!important}
 </style></head>
 <body class="locked">
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
