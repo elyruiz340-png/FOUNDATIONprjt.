@@ -3914,9 +3914,11 @@ function updateStandaloneCalculatorPreview(){
  '<div><small>Total Batch Cost</small><b>'+fcMoney(result.total)+'</b></div>'+
  '<div><small>Cost per Serving</small><b>'+fcMoney(result.per)+'</b></div>'+
  '<div><small>Suggested Selling Price</small><b>'+fcMoney(result.suggested)+'</b></div>'+
+ '<div><small>Actual Selling Price</small><b>'+(result.price>0?fcMoney(result.price):'—')+'</b></div>'+
  '<div><small>Food Cost Percentage</small><b>'+result.foodPct.toFixed(1)+'%</b></div>'+
- '<div><small>Estimated Gross Profit / Serving</small><b>'+fcMoney(result.gross)+'</b></div>'+
- '<div><small>Estimated Gross Profit Margin</small><b>'+result.marginPct.toFixed(1)+'%</b></div>';
+ '<div><small>Estimated Gross Profit at Selected Price</small><b>'+fcMoney(result.gross)+'</b></div>'+
+ '<div><small>Estimated Gross Profit Margin</small><b>'+result.marginPct.toFixed(1)+'%</b></div>'+
+ '<div><small>Difference vs Suggested Price</small><b>'+(result.price>0?fcMoney(result.price-result.suggested):'—')+'</b></div>';
 }
 async function saveStandaloneCalculator(e){
  e.preventDefault();const f=e.target,fd=new FormData(f),n=k=>Number(fd.get(k)||0),mode=fd.get('mode');
