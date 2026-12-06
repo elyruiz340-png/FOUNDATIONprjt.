@@ -2419,6 +2419,10 @@ html[data-ui="glass"][data-glass-adj="1"] :is(
 .fc-calculator-results small{color:var(--mu)}
 .fc-calculator-results b{font-size:20px}
 .fc-recipe-form{width:min(720px,96vw)}
+.fc-batch-row{display:grid;grid-template-columns:minmax(130px,1.5fr) repeat(5,minmax(78px,1fr)) minmax(105px,.9fr) auto;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--bd)}
+.fc-batch-row .fl{min-width:0}.fc-batch-row input,.fc-batch-row select{width:100%;min-width:0}.fc-batch-line-cost{display:grid;gap:5px;padding:8px 0}.fc-batch-line-cost small{color:var(--mu)}.fc-batch-line-cost b{font-size:15px}
+@media(max-width:900px){.fc-batch-row{grid-template-columns:repeat(3,minmax(0,1fr))}.fc-batch-line-cost{grid-column:span 2}}
+@media(max-width:600px){.fc-batch-row{grid-template-columns:repeat(2,minmax(0,1fr))}.fc-batch-row .fl:first-child{grid-column:1/-1}.fc-batch-line-cost{grid-column:auto}}
 @media(max-width:600px){.fc-recipe-item-row{grid-template-columns:1fr 1fr}.fc-recipe-item-row select:first-child{grid-column:1/-1}.fc-recipe-item-row button{grid-column:1/-1}}
 
 </style></head>
@@ -3833,29 +3837,104 @@ async function calculateFoodRecipe(e){
  try{const {data,error}=await sb.rpc('edmel_food_cost_calculate_recipe',args);if(error)throw error;closeL();await loadFoodCostingData(true);FC_TAB='history';render();toast('Recipe cost calculated and historical snapshot saved.');}
  catch(ex){btn.disabled=false;toast(ex.message||'Could not calculate recipe cost.',1);}
 }
+function fcBatchUnitFactor(unit){
+ const u=String(unit||'').toLowerCase();
+ if(u==='kg'||u==='l')return 1000;
+ if(u==='g'||u==='ml'||u==='pcs')return 1;
+ return null;
+}
+function fcBatchUnitType(unit){
+ const u=String(unit||'').toLowerCase();
+ return ['kg','g'].includes(u)?'weight':['l','ml'].includes(u)?'volume':u==='pcs'?'count':'';
+}
+function fcBatchIngredientRows(){
+ return [...document.querySelectorAll('#fcBatchIngredients .fc-batch-row')].map(row=>{
+  const get=k=>row.querySelector('[data-field="'+k+'"]')?.value??'';
+  const name=get('name').trim(),purchaseQty=Number(get('purchase_quantity')),purchaseUnit=get('purchase_unit'),
+   purchasePrice=Number(get('purchase_price')),usedQty=Number(get('used_quantity')),usedUnit=get('used_unit');
+  const complete=name&&purchaseQty>0&&purchasePrice>=0&&usedQty>0;
+  const compatible=fcBatchUnitType(purchaseUnit)===fcBatchUnitType(usedUnit)&&fcBatchUnitFactor(purchaseUnit)&&fcBatchUnitFactor(usedUnit);
+  const cost=complete&&compatible&&usedQty*fcBatchUnitFactor(usedUnit)<=purchaseQty*fcBatchUnitFactor(purchaseUnit)
+   ?(usedQty*fcBatchUnitFactor(usedUnit))/(purchaseQty*fcBatchUnitFactor(purchaseUnit))*purchasePrice:null;
+  const costEl=row.querySelector('[data-line-cost]');
+  if(costEl)costEl.textContent=cost===null?'—':fcMoney(cost);
+  return {name,purchase_quantity:purchaseQty,purchase_unit:purchaseUnit,purchase_price:purchasePrice,
+   used_quantity:usedQty,used_unit:usedUnit,cost,complete,compatible};
+ }).filter(x=>x.name||x.purchase_quantity||x.purchase_price||x.used_quantity);
+}
+function fcBatchRowHtml(){
+ const units='<option value="kg">kg</option><option value="g" selected>g</option><option value="l">L</option><option value="ml">ml</option><option value="pcs">pcs</option>';
+ return '<div class="fc-batch-row"><label class="fl">Ingredient name<input data-field="name" maxlength="120" placeholder="e.g. Sugar" required></label>'+
+ '<label class="fl">Bought quantity<input data-field="purchase_quantity" type="number" min="0.0001" step="any" placeholder="e.g. 1" required></label>'+
+ '<label class="fl">Unit bought<select data-field="purchase_unit">'+units+'</select></label>'+
+ '<label class="fl">Purchase price (₱)<input data-field="purchase_price" type="number" min="0" step="0.01" placeholder="e.g. 100" required></label>'+
+ '<label class="fl">Quantity used<input data-field="used_quantity" type="number" min="0.0001" step="any" placeholder="e.g. 100" required></label>'+
+ '<label class="fl">Unit used<select data-field="used_unit">'+units+'</select></label>'+
+ '<div class="fc-batch-line-cost"><small>Ingredient cost</small><b data-line-cost>—</b></div>'+
+ '<button type="button" class="btn" data-a="fc-calc-remove-row" aria-label="Remove ingredient">Remove</button></div>';
+}
 function fcCalculatorResult(form){
- const fd=new FormData(form),mode=fd.get('mode'),ingredient=Number(fd.get('ingredient_cost')||0),labor=Number(fd.get('labor')||0),pack=Number(fd.get('packaging')||0),overhead=Number(fd.get('overhead')||0),servings=Number(fd.get('servings')||1),foodTarget=Number(fd.get('food_target')||30),margin=Number(fd.get('margin_target')||30),actual=Number(fd.get('actual_price')||0);
- const total=ingredient+(mode==='advanced'?labor+pack+overhead:0),per=servings>0?total/servings:0;
- const suggested=mode==='basic'?(foodTarget>0?ingredient/servings/(foodTarget/100):0):(margin<100?per/(1-margin/100):0);
- const price=actual>0?actual:suggested,gross=price-per,foodPct=price>0?ingredient/servings/price*100:0,marginPct=price>0?gross/price*100:0;
- return {ingredient,total,per,suggested,gross,foodPct,marginPct,mode};
+ const fd=new FormData(form),mode=fd.get('mode'),lines=fcBatchIngredientRows();
+ const ingredient=lines.reduce((sum,line)=>sum+(line.cost===null?0:line.cost),0);
+ const labor=Number(fd.get('labor')||0),pack=Number(fd.get('packaging')||0),overhead=Number(fd.get('overhead')||0);
+ const servings=Number(fd.get('servings')||1),foodTarget=Number(fd.get('food_target')||30),margin=Number(fd.get('margin_target')||30);
+ const actual=Number(fd.get('actual_price')||0),total=ingredient+(mode==='advanced'?labor+pack+overhead:0);
+ const per=servings>0?total/servings:0,ingredientPer=servings>0?ingredient/servings:0;
+ const suggested=mode==='basic'?(foodTarget>0?ingredientPer/(foodTarget/100):0):(margin<100?per/(1-margin/100):0);
+ const price=actual>0?actual:suggested,gross=price-per,foodPct=price>0?ingredientPer/price*100:0,marginPct=price>0?gross/price*100:0;
+ return {ingredient,total,per,ingredientPer,suggested,gross,foodPct,marginPct,mode,price,lines};
 }
 function foodCostingCalculatorPanel(){
  const branch=fcDefaultBranch();
- return '<section class="bs-panel"><div class="fc-head"><div><h3>Standalone Food Cost Calculator</h3><p class="mu">Calculate a menu price without creating a recipe. Saved runs are retained in Cost History.</p></div></div><form id="fcStandaloneCalculator"><div class="fc-calculator-grid"><label class="fl">Branch<select name="branch_id">'+fcActiveBranches().map(b=>'<option value="'+b.id+'" '+(b.id===branch?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label><label class="fl">Pricing Method<select name="mode" id="fcStandaloneMode"><option value="basic">Basic Food Cost Percentage</option><option value="advanced">Advanced Full Cost-Based Pricing</option></select></label><label class="fl">Ingredient Cost per Batch<input name="ingredient_cost" type="number" min="0" step="0.01" value="0" required></label><label class="fl">Servings per Batch<input name="servings" type="number" min="0.0001" step="0.0001" value="1" required></label><label class="fl" id="fcStandaloneFoodTargetWrap">Target Food Cost (%)<input name="food_target" type="number" min="0.1" max="99.9" step="0.1" value="30" required></label><label class="fl">Actual Selling Price per Serving (optional)<input name="actual_price" type="number" min="0.01" step="0.01" placeholder="Current menu price"></label></div><div id="fcStandaloneAdvanced" hidden><div class="fc-calculator-grid"><label class="fl">Labor Cost per Batch<input name="labor" type="number" min="0" step="0.01" value="0"></label><label class="fl">Packaging Cost per Batch<input name="packaging" type="number" min="0" step="0.01" value="0"></label><label class="fl">Overhead Cost per Batch<input name="overhead" type="number" min="0" step="0.01" value="0"></label><label class="fl">Target Profit Margin (%)<input name="margin_target" type="number" min="0.1" max="99.9" step="0.1" value="30"></label></div></div><div class="fc-calculator-results" id="fcStandaloneResults"><div><small>Suggested Selling Price</small><b>'+fcMoney(0)+'</b></div><div><small>Food Cost Percentage</small><b>—</b></div><div><small>Estimated Gross Profit</small><b>'+fcMoney(0)+'</b></div><div><small>Estimated Gross Profit Margin</small><b>—</b></div></div><div class="tb"><button type="submit" class="btn pri">Calculate & Save History</button></div><p class="note">Gross profit is an estimate before any expenses not included above. It is not net profit.</p></form></section>';
+ return '<section class="bs-panel"><div class="fc-head"><div><h3>Food Cost Calculator</h3><p class="mu">Add the ingredients you buy, enter how much you use, and see how much each serving costs and what price to sell it for.</p></div></div>'+
+ '<form id="fcStandaloneCalculator"><div class="fc-calculator-grid">'+
+ '<label class="fl">Branch<select name="branch_id">'+fcActiveBranches().map(b=>'<option value="'+b.id+'" '+(b.id===branch?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>'+
+ '<label class="fl">Food / Product Name<input name="product_name" maxlength="120" placeholder="e.g. Banana Cue" required></label>'+
+ '<label class="fl">How many servings can you make?<input name="servings" type="number" min="0.0001" step="any" value="1" required></label>'+
+ '<label class="fl">Pricing Method<select name="mode" id="fcStandaloneMode"><option value="basic">Basic – based on ingredient cost</option><option value="advanced">Full Cost – includes other expenses</option></select></label></div>'+
+ '<h4>Ingredients</h4><p class="mu">Enter the pack size and price you bought, then the amount used for this batch. Example: 1 kg flour costs ₱100; if you use 100 g, EDMEL counts ₱10.</p>'+
+ '<div id="fcBatchIngredients">'+fcBatchRowHtml()+'</div><div class="tb"><button type="button" class="btn" data-a="fc-calc-add-row">+ Add Another Ingredient</button></div>'+
+ '<label class="fl" id="fcStandaloneFoodTargetWrap">Desired Food Cost (%)<input name="food_target" type="number" min="0.1" max="99.9" step="0.1" value="30" required><small>Lower percentage means a higher suggested selling price.</small></label>'+
+ '<div id="fcStandaloneAdvanced" hidden><h4>Other Costs for This Batch</h4><div class="fc-calculator-grid">'+
+ '<label class="fl">Labor cost (₱)<input name="labor" type="number" min="0" step="0.01" value="0"></label>'+
+ '<label class="fl">Packaging cost (₱)<input name="packaging" type="number" min="0" step="0.01" value="0"></label>'+
+ '<label class="fl">Other expenses (₱)<input name="overhead" type="number" min="0" step="0.01" value="0"></label>'+
+ '<label class="fl">Desired Profit Margin (%)<input name="margin_target" type="number" min="0.1" max="99.9" step="0.1" value="30"></label></div></div>'+
+ '<label class="fl">Your Selling Price per Serving (optional)<input name="actual_price" type="number" min="0.01" step="0.01" placeholder="Enter your planned or current price"></label>'+
+ '<div class="fc-calculator-results" id="fcStandaloneResults"><div><small>Total Ingredient Cost</small><b>'+fcMoney(0)+'</b></div><div><small>Total Batch Cost</small><b>'+fcMoney(0)+'</b></div><div><small>Cost per Serving</small><b>'+fcMoney(0)+'</b></div><div><small>Suggested Selling Price</small><b>'+fcMoney(0)+'</b></div><div><small>Food Cost Percentage</small><b>—</b></div><div><small>Estimated Gross Profit / Serving</small><b>'+fcMoney(0)+'</b></div></div>'+
+ '<div class="tb"><button type="submit" class="btn pri">Calculate & Save to Cost History</button></div>'+
+ '<p class="note">Gross profit is an estimate before expenses not entered above. It is not net profit. The calculator does not deduct inventory stock.</p></form></section>';
 }
 function updateStandaloneCalculatorPreview(){
  const f=$('#fcStandaloneCalculator');if(!f)return;
- const mode=f.elements.mode.value,advanced=$('#fcStandaloneAdvanced');advanced.hidden=mode!=='advanced';$('#fcStandaloneFoodTargetWrap').hidden=mode==='advanced';
+ const mode=f.elements.mode.value,advanced=$('#fcStandaloneAdvanced');
+ advanced.hidden=mode!=='advanced';$('#fcStandaloneFoodTargetWrap').hidden=mode==='advanced';
  const result=fcCalculatorResult(f),box=$('#fcStandaloneResults');
- box.innerHTML='<div><small>Suggested Selling Price</small><b>'+fcMoney(result.suggested)+'</b></div><div><small>Food Cost Percentage</small><b>'+result.foodPct.toFixed(1)+'%</b></div><div><small>Estimated Gross Profit</small><b>'+fcMoney(result.gross)+'</b></div><div><small>Estimated Gross Profit Margin</small><b>'+result.marginPct.toFixed(1)+'%</b></div>';
+ box.innerHTML='<div><small>Total Ingredient Cost</small><b>'+fcMoney(result.ingredient)+'</b></div>'+
+ '<div><small>Total Batch Cost</small><b>'+fcMoney(result.total)+'</b></div>'+
+ '<div><small>Cost per Serving</small><b>'+fcMoney(result.per)+'</b></div>'+
+ '<div><small>Suggested Selling Price</small><b>'+fcMoney(result.suggested)+'</b></div>'+
+ '<div><small>Food Cost Percentage</small><b>'+result.foodPct.toFixed(1)+'%</b></div>'+
+ '<div><small>Estimated Gross Profit / Serving</small><b>'+fcMoney(result.gross)+'</b></div>'+
+ '<div><small>Estimated Gross Profit Margin</small><b>'+result.marginPct.toFixed(1)+'%</b></div>';
 }
 async function saveStandaloneCalculator(e){
  e.preventDefault();const f=e.target,fd=new FormData(f),n=k=>Number(fd.get(k)||0),mode=fd.get('mode');
- const args={p_restaurant_id:CURRENT_RESTAURANT_ID,p_branch_id:fd.get('branch_id'),p_calculation_mode:mode,p_ingredient_cost:n('ingredient_cost'),p_labor_cost:n('labor'),p_packaging_cost:n('packaging'),p_overhead_cost:n('overhead'),p_servings:n('servings'),p_target_food_cost_pct:n('food_target'),p_target_profit_margin_pct:n('margin_target')||30,p_actual_selling_price:fd.get('actual_price')?n('actual_price'):null};
+ const lines=fcBatchIngredientRows();
+ if(!lines.length||lines.some(x=>!x.complete||!x.compatible||x.cost===null)){
+  toast('Check each ingredient: enter its name, bought quantity, price, and quantity used. Units must match.',1);return;
+ }
+ const args={p_restaurant_id:CURRENT_RESTAURANT_ID,p_branch_id:fd.get('branch_id'),
+  p_product_name:fd.get('product_name'),p_calculation_mode:mode,
+  p_ingredients:lines.map(({name,purchase_quantity,purchase_unit,purchase_price,used_quantity,used_unit})=>({name,purchase_quantity,purchase_unit,purchase_price,used_quantity,used_unit})),
+  p_labor_cost:n('labor'),p_packaging_cost:n('packaging'),p_overhead_cost:n('overhead'),
+  p_servings:n('servings'),p_target_food_cost_pct:n('food_target')||30,
+  p_target_profit_margin_pct:n('margin_target')||30,
+  p_actual_selling_price:fd.get('actual_price')?n('actual_price'):null};
  const btn=f.querySelector('[type="submit"]');btn.disabled=true;
- try{const {data,error}=await sb.rpc('edmel_food_cost_save_calculator_snapshot',args);if(error)throw error;await loadFoodCostingData(true);FC_TAB='history';render();toast('Calculation saved to Cost History.');}
- catch(ex){btn.disabled=false;toast(ex.message||'Could not save calculation.',1);}
+ try{const {data,error}=await sb.rpc('edmel_food_cost_save_calculator_batch_snapshot',args);if(error)throw error;
+  await loadFoodCostingData(true);FC_TAB='history';render();toast('Batch costing saved to Cost History.');
+ }catch(ex){btn.disabled=false;toast(ex.message||'Could not save calculation.',1);}
 }
 function foodCostingHistoryPanel(){
  const rows=FC_SNAPSHOTS.filter(s=>FC_BRANCH_FILTER==='all'||s.branch_id===FC_BRANCH_FILTER).map(s=>'<tr><td>'+esc(new Date(s.calculated_at).toLocaleString())+'</td><td>'+esc(fcBranchName(s.branch_id))+'</td><td>'+esc(s.recipe_name_snapshot)+'</td><td>'+esc(s.calculation_type.replaceAll('_',' '))+'</td><td>'+fcMoney(s.total_cost)+'</td><td>'+fcMoney(s.cost_per_serving)+'</td><td>'+fcMoney(s.suggested_selling_price||0)+'</td><td>'+(s.food_cost_percentage==null?'—':Number(s.food_cost_percentage).toFixed(1)+'%')+'</td><td>'+fcMoney(s.estimated_gross_profit||0)+'</td><td>'+(s.estimated_gross_profit_margin==null?'—':Number(s.estimated_gross_profit_margin).toFixed(1)+'%')+'</td></tr>').join('');
@@ -3881,8 +3960,11 @@ A['fc-recipe-calc']=t=>fcRecipeCalculateForm(t.dataset.id||'');
 A['fc-recipe-archive']=t=>archiveFoodRecipe(t.dataset.id||'');
 A['fc-recipe-add-row']=()=>$('#fcRecipeItems')?.insertAdjacentHTML('beforeend',fcRecipeIngredientRow(null));
 A['fc-recipe-remove-row']=t=>{const row=t.closest('.fc-recipe-item-row');if(row&&$('#fcRecipeItems').children.length>1)row.remove();};
+A['fc-calc-add-row']=()=>{const root=$('#fcBatchIngredients');if(root&&root.children.length<100){root.insertAdjacentHTML('beforeend',fcBatchRowHtml());updateStandaloneCalculatorPreview();}};
+A['fc-calc-remove-row']=t=>{const row=t.closest('.fc-batch-row'),root=$('#fcBatchIngredients');if(row&&root&&root.children.length>1){row.remove();updateStandaloneCalculatorPreview();}};
 document.addEventListener('change',e=>{if(e.target.id==='fcBranchFilter'){FC_BRANCH_FILTER=e.target.value||'all';render();}else if(e.target.id==='fcStandaloneMode'){updateStandaloneCalculatorPreview();}else if(e.target.id==='fcRecipeCalcMode'){const a=e.target.value==='advanced';$('#fcRecipeMarginWrap').hidden=!a;$('#fcRecipeExtraCosts').hidden=!a;}});
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#fcStandaloneCalculator'))updateStandaloneCalculatorPreview();});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#fcStandaloneCalculator'))updateStandaloneCalculatorPreview();});
 document.addEventListener('submit',e=>{if(e.target.id==='fcIngredientForm')saveFoodIngredient(e);else if(e.target.id==='fcCategoryForm')saveFoodCategory(e);else if(e.target.id==='fcPriceForm')saveFoodPrice(e);else if(e.target.id==='fcRecipeForm')saveFoodRecipe(e);else if(e.target.id==='fcRecipeCalculateForm')calculateFoodRecipe(e);else if(e.target.id==='fcStandaloneCalculator')saveStandaloneCalculator(e);});
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){A[t.dataset.a](t,e)}});
