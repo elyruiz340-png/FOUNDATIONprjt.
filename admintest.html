@@ -2407,7 +2407,20 @@ html[data-ui="glass"][data-glass-adj="1"] :is(
 @media(max-width:600px){.fc-toolbar{align-items:stretch}.fc-toolbar .fl{max-width:none}.fc-branch-checks{grid-template-columns:1fr}}
 
 /* Explicitly honor hidden state for conditional ingredient form fields. */
-#fcAvailabilityBranches[hidden],#fcAvailabilityOwner[hidden],#fcSharingModeWrap[hidden]{display:none!important}
+#fcAvailabilityBranches[hidden],#fcAvailabilityOwner[hidden],#fcSharingModeWrap[hidden],#fcRecipeOwnerWrap[hidden],#fcRecipeBranchesWrap[hidden],#fcRecipeShareWrap[hidden],#fcRecipeMarginWrap[hidden],#fcRecipeExtraCosts[hidden],#fcStandaloneAdvanced[hidden]{display:none!important}
+
+.fc-workspace-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fc-recipe-item-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(85px,110px) 82px auto;gap:8px;align-items:center;margin:8px 0}
+.fc-recipe-item-row select,.fc-recipe-item-row input{width:100%;min-width:0}
+.fc-recipe-yield,.fc-calculator-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fc-recipe-yield .fl,.fc-calculator-grid .fl{min-width:0}
+.fc-calculator-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:16px 0;padding:14px;border:1px solid var(--bd);border-radius:13px;background:var(--s)}
+.fc-calculator-results>div{display:grid;gap:5px}
+.fc-calculator-results small{color:var(--mu)}
+.fc-calculator-results b{font-size:20px}
+.fc-recipe-form{width:min(720px,96vw)}
+@media(max-width:600px){.fc-recipe-item-row{grid-template-columns:1fr 1fr}.fc-recipe-item-row select:first-child{grid-column:1/-1}.fc-recipe-item-row button{grid-column:1/-1}}
+
 </style></head>
 <body class="locked">
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -3645,7 +3658,7 @@ document.addEventListener('change',e=>{
 
 /* Ingredient Management — simplified operational flow styles are in the document head. */
 /* PHASE 2 — FOOD COSTING INGREDIENT MANAGEMENT */
-let FC_INGREDIENTS=[],FC_CATEGORIES=[],FC_PRICES=[],FC_BRANCH_ACCESS=[],FC_LOADED=false,FC_LOADING=false,FC_ERROR='',FC_CURRENCY='PHP',FC_BRANCH_FILTER='all';
+let FC_INGREDIENTS=[],FC_CATEGORIES=[],FC_PRICES=[],FC_BRANCH_ACCESS=[],FC_RECIPES=[],FC_RECIPE_ACCESS=[],FC_RECIPE_INGREDIENTS=[],FC_SNAPSHOTS=[],FC_TAB='ingredients',FC_LOADED=false,FC_LOADING=false,FC_ERROR='',FC_CURRENCY='PHP',FC_BRANCH_FILTER='all';
 function fcMoney(value){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:FC_CURRENCY||'PHP'}).format(Number(value||0))}catch(_){return Number(value||0).toFixed(2)}}
 function fcBranchName(id){return ADMIN_BRANCH_ROWS.find(b=>String(b.id)===String(id))?.name||'Unknown branch'}
 async function loadFoodCostingData(force=false){
@@ -3653,20 +3666,24 @@ async function loadFoodCostingData(force=false){
  if(FC_LOADED&&!force)return;
  FC_LOADING=true;FC_ERROR='';
  try{
-  const [cr,ir,pr,ar,rr]=await Promise.all([
+  const [cr,ir,pr,ar,rr,fr,far,fir,fsr]=await Promise.all([
    sb.from('food_cost_ingredient_categories').select('id,restaurant_id,name,description,is_active').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('name'),
    sb.from('food_cost_ingredients').select('id,restaurant_id,category_id,name,base_unit,catalog_scope,sharing_mode,owner_branch_id,is_active,created_at').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('name'),
    sb.from('food_cost_branch_prices').select('id,restaurant_id,ingredient_id,branch_id,price_amount,price_unit,effective_from,updated_at').eq('restaurant_id',CURRENT_RESTAURANT_ID),
    sb.from('food_cost_ingredient_branch_access').select('ingredient_id,branch_id').eq('restaurant_id',CURRENT_RESTAURANT_ID),
-   sb.from('restaurants').select('currency').eq('id',CURRENT_RESTAURANT_ID).maybeSingle()
+   sb.from('restaurants').select('currency').eq('id',CURRENT_RESTAURANT_ID).maybeSingle(),
+   sb.from('food_cost_recipes').select('id,restaurant_id,name,category,description,recipe_scope,sharing_mode,owner_branch_id,yield_quantity,yield_unit,servings,is_active,created_at,updated_at').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('name'),
+   sb.from('food_cost_recipe_branch_access').select('recipe_id,branch_id').eq('restaurant_id',CURRENT_RESTAURANT_ID),
+   sb.from('food_cost_recipe_ingredients').select('id,recipe_id,ingredient_id,quantity,unit,sort_order').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('sort_order'),
+   sb.from('food_cost_recipe_cost_snapshots').select('id,recipe_id,branch_id,calculation_type,recipe_name_snapshot,ingredient_cost,labor_cost,packaging_cost,overhead_cost,total_cost,servings,cost_per_serving,target_food_cost_pct,target_profit_margin_pct,suggested_selling_price,actual_selling_price,food_cost_percentage,estimated_gross_profit,estimated_gross_profit_margin,calculated_at').eq('restaurant_id',CURRENT_RESTAURANT_ID).order('calculated_at',{ascending:false}).limit(100)
   ]);
-  if(cr.error)throw cr.error;if(ir.error)throw ir.error;if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(rr.error)throw rr.error;
-  FC_CURRENCY=rr.data?.currency||'PHP';FC_CATEGORIES=cr.data||[];FC_INGREDIENTS=ir.data||[];FC_PRICES=pr.data||[];FC_BRANCH_ACCESS=ar.data||[];FC_LOADED=true;
+  if(cr.error)throw cr.error;if(ir.error)throw ir.error;if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(rr.error)throw rr.error;if(fr.error)throw fr.error;if(far.error)throw far.error;if(fir.error)throw fir.error;if(fsr.error)throw fsr.error;
+  FC_CURRENCY=rr.data?.currency||'PHP';FC_CATEGORIES=cr.data||[];FC_INGREDIENTS=ir.data||[];FC_PRICES=pr.data||[];FC_BRANCH_ACCESS=ar.data||[];FC_RECIPES=fr.data||[];FC_RECIPE_ACCESS=far.data||[];FC_RECIPE_INGREDIENTS=fir.data||[];FC_SNAPSHOTS=fsr.data||[];FC_LOADED=true;
  }catch(ex){FC_ERROR=ex.message||'Unable to load ingredient data.';FC_LOADED=false;}
  finally{FC_LOADING=false;}
  if(S.page==='settings'&&S.settingsSection==='foodcosting')render();
 }
-function foodCostingPage(){
+function foodCostingIngredientsPanel(){
  if(!FC_LOADED&&!FC_LOADING){loadFoodCostingData();}
  if(FC_LOADING)return '<section class="bs-panel"><h3>Ingredient Management</h3><p class="mu">Loading ingredient catalog and branch prices…</p></section>';
  if(FC_ERROR)return '<section class="bs-panel"><h3>Ingredient Management</h3><p class="note">'+esc(FC_ERROR)+'</p><button class="btn" data-a="fc-refresh">Retry</button></section>';
@@ -3763,8 +3780,108 @@ A['fc-category']=()=>openFoodCategoryForm();
 A['fc-price']=t=>openFoodPriceForm(t.dataset.id||'');
 A['fc-history']=t=>showFoodPriceHistory(t.dataset.id||'');
 A['fc-archive']=t=>archiveFoodIngredient(t.dataset.id||'');
-document.addEventListener('change',e=>{if(e.target.id==='fcBranchFilter'){FC_BRANCH_FILTER=e.target.value||'all';render();}});
-document.addEventListener('submit',e=>{if(e.target.id==='fcIngredientForm')saveFoodIngredient(e);else if(e.target.id==='fcCategoryForm')saveFoodCategory(e);else if(e.target.id==='fcPriceForm')saveFoodPrice(e);});
+
+function fcActiveBranches(){return ADMIN_BRANCH_ROWS.filter(b=>b.is_active);}
+function fcRecipeBranches(r){return r.recipe_scope==='independent'?fcActiveBranches().filter(b=>b.id===r.owner_branch_id):(r.sharing_mode==='all_branches'?fcActiveBranches():fcActiveBranches().filter(b=>FC_RECIPE_ACCESS.some(a=>a.recipe_id===r.id&&a.branch_id===b.id)));}
+function fcDefaultBranch(){return (FC_BRANCH_FILTER!=='all'&&fcActiveBranches().some(b=>b.id===FC_BRANCH_FILTER)?FC_BRANCH_FILTER:(fcActiveBranches().find(b=>b.is_default)||fcActiveBranches()[0]||{}).id||'');}
+function fcRecipeRows(){
+ const rows=FC_RECIPES.map(r=>{
+  const branches=fcRecipeBranches(r).map(b=>b.name).join(', ')||'No branch access';
+  const count=FC_RECIPE_INGREDIENTS.filter(i=>i.recipe_id===r.id).length;
+  return '<tr><td><b>'+esc(r.name)+'</b><div class="mu">'+esc(r.category||'Uncategorized')+'</div></td><td>'+esc(r.recipe_scope==='shared'?'Shared · '+(r.sharing_mode==='all_branches'?'All branches':'Selected branches'):'Branch-specific · '+fcBranchName(r.owner_branch_id))+'</td><td>'+esc(branches)+'</td><td>'+count+'</td><td>'+Number(r.servings).toLocaleString()+'</td><td>'+(r.is_active?'<span class="bd ok">Active</span>':'<span class="bd wn">Archived</span>')+'</td><td><div class="tb"><button class="btn" data-a="fc-recipe-edit" data-id="'+r.id+'">Edit</button><button class="btn pri" data-a="fc-recipe-calc" data-id="'+r.id+'" '+(!r.is_active?'disabled':'')+'>Calculate</button>'+(r.is_active?'<button class="btn" data-a="fc-recipe-archive" data-id="'+r.id+'">Archive</button>':'')+'</div></td></tr>';
+ }).join('');
+ return '<section class="bs-panel"><div class="fc-head"><div><h3>Recipe Management</h3><p class="mu">Build recipes from active ingredients. Shared recipes use each branch’s own purchase prices.</p></div><button class="btn pri" data-a="fc-recipe-add">Add Recipe</button></div><div class="tw"><table class="inv-table"><thead><tr><th>Recipe</th><th>Scope</th><th>Available Branches</th><th>Ingredients</th><th>Servings</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">No recipes yet. Add a recipe to begin.</td></tr>')+'</tbody></table></div><p class="note">Shared recipes keep one composition across branches. Branch-specific recipes can have independent ingredients and yields.</p></section>';
+}
+function fcRecipeIngredientRow(item){
+ const id=item?.ingredient_id||'',unit=item?.unit||'kg',qty=item?.quantity??'';
+ const options=FC_INGREDIENTS.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'" '+(x.id===id?'selected':'')+'>'+esc(x.name)+' ('+esc(x.base_unit)+')</option>').join('');
+ return '<div class="fc-recipe-item-row"><select name="ingredient_id" required><option value="">Select ingredient</option>'+options+'</select><input name="quantity" type="number" min="0.0001" step="0.0001" required value="'+esc(qty)+'" placeholder="Qty"><select name="unit">'+['kg','g','L','ml','pcs'].map(u=>'<option value="'+u+'" '+(u===unit?'selected':'')+'>'+u+'</option>').join('')+'</select><button type="button" class="btn" data-a="fc-recipe-remove-row" aria-label="Remove ingredient">Remove</button></div>';
+}
+function openFoodRecipeForm(id=''){
+ const r=FC_RECIPES.find(x=>x.id===id)||null,branches=fcActiveBranches();
+ const selected=FC_RECIPE_ACCESS.filter(a=>a.recipe_id===id).map(a=>a.branch_id);
+ const items=FC_RECIPE_INGREDIENTS.filter(x=>x.recipe_id===id);
+ const scope=r?.recipe_scope||'shared',mode=r?.sharing_mode||'all_branches';
+ L.innerHTML='<div class="bk" data-a="close"></div><form class="md fc-form-panel fc-recipe-form" id="fcRecipeForm" data-id="'+(r?.id||'')+'" role="dialog" aria-modal="true" aria-label="Recipe form"><h3>'+(r?'Edit Recipe':'Add Recipe')+'</h3><div class="fl"><label>Recipe Name *</label><input name="name" required maxlength="120" value="'+esc(r?.name||'')+'"></div><div class="fl"><label>Category</label><input name="category" maxlength="80" value="'+esc(r?.category||'')+'" placeholder="e.g. Main Course"></div><div class="fl"><label>Description</label><textarea name="description" maxlength="500">'+esc(r?.description||'')+'</textarea></div><div class="fl"><label>Recipe Type *</label><select name="recipe_scope" id="fcRecipeScope"><option value="shared" '+(scope==='shared'?'selected':'')+'>Shared</option><option value="independent" '+(scope==='independent'?'selected':'')+'>Branch-Specific</option></select></div><div class="fl" id="fcRecipeShareWrap"><label>Sharing</label><select name="sharing_mode" id="fcRecipeSharing"><option value="all_branches" '+(mode==='all_branches'?'selected':'')+'>All active branches</option><option value="selected_branches" '+(mode==='selected_branches'?'selected':'')+'>Selected branches</option></select></div><div class="fl" id="fcRecipeOwnerWrap" hidden><label>Owning Branch *</label><select name="owner_branch_id"><option value="">Select branch</option>'+branches.map(b=>'<option value="'+b.id+'" '+(r?.owner_branch_id===b.id?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div><div class="fl" id="fcRecipeBranchesWrap" hidden><label>Available Branches *</label><div class="fc-branch-checks">'+branches.map(b=>'<label><input type="checkbox" name="branch_ids" value="'+b.id+'" '+(selected.includes(b.id)?'checked':'')+'> '+esc(b.name)+'</label>').join('')+'</div></div><div class="fc-recipe-yield"><label class="fl">Yield Quantity<input name="yield_quantity" type="number" min="0.0001" step="0.0001" value="'+esc(r?.yield_quantity??1)+'" required></label><label class="fl">Yield Unit<select name="yield_unit">'+['batch','portion','serving','kg','g','L','ml','pcs'].map(u=>'<option value="'+u+'" '+((r?.yield_unit||'batch')===u?'selected':'')+'>'+u+'</option>').join('')+'</select></label><label class="fl">Servings<input name="servings" type="number" min="0.0001" step="0.0001" value="'+esc(r?.servings??1)+'" required></label></div><div class="row"><b>Recipe Ingredients</b><button type="button" class="btn" data-a="fc-recipe-add-row">Add Ingredient</button></div><div id="fcRecipeItems">'+(items.length?items.map(fcRecipeIngredientRow).join(''):fcRecipeIngredientRow(null))+'</div><div class="tb fc-form-actions"><button type="submit" class="btn pri">Save Recipe</button><button type="button" class="btn" data-a="close">Cancel</button></div><p class="note">Compatible conversions: kg/g, L/ml and pcs/pcs. Archived ingredients cannot be added to new or edited recipes.</p></form>';
+ const sync=()=>{const s=$('#fcRecipeScope').value,m=$('#fcRecipeSharing').value;$('#fcRecipeShareWrap').hidden=s!=='shared';$('#fcRecipeOwnerWrap').hidden=s!=='independent';$('#fcRecipeBranchesWrap').hidden=s!=='shared'||m!=='selected_branches';};
+ $('#fcRecipeScope').addEventListener('change',sync);$('#fcRecipeSharing').addEventListener('change',sync);sync();
+}
+async function saveFoodRecipe(e){
+ e.preventDefault();const f=e.target,fd=new FormData(f),scope=fd.get('recipe_scope'),mode=scope==='shared'?fd.get('sharing_mode'):'';
+ const ingredients=[...f.querySelectorAll('.fc-recipe-item-row')].map((row,index)=>({ingredient_id:row.querySelector('[name="ingredient_id"]').value,quantity:Number(row.querySelector('[name="quantity"]').value),unit:row.querySelector('[name="unit"]').value,sort_order:index})).filter(x=>x.ingredient_id);
+ if(!ingredients.length){toast('Add at least one ingredient to this recipe.',1);return;}
+ if(ingredients.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0)){toast('Enter a valid quantity for every ingredient.',1);return;}
+ const recipe={id:f.dataset.id||null,restaurant_id:CURRENT_RESTAURANT_ID,name:String(fd.get('name')||'').trim(),category:fd.get('category'),description:fd.get('description'),recipe_scope:scope,sharing_mode:mode||null,owner_branch_id:scope==='independent'?fd.get('owner_branch_id'):null,yield_quantity:Number(fd.get('yield_quantity')),yield_unit:fd.get('yield_unit'),servings:Number(fd.get('servings')),is_active:true};
+ const branchIds=scope==='shared'&&mode==='selected_branches'?fd.getAll('branch_ids'):[];
+ if(!recipe.name||!Number.isFinite(recipe.yield_quantity)||recipe.yield_quantity<=0||!Number.isFinite(recipe.servings)||recipe.servings<=0){toast('Complete the recipe name, yield and servings.',1);return;}
+ const btn=f.querySelector('[type="submit"]');btn.disabled=true;
+ try{const {data,error}=await sb.rpc('edmel_food_cost_save_recipe',{p_recipe:recipe,p_ingredients:ingredients,p_branch_ids:branchIds});if(error)throw error;closeL();await loadFoodCostingData(true);toast('Recipe saved.');}
+ catch(ex){btn.disabled=false;toast(ex.message||'Could not save recipe.',1);}
+}
+function fcRecipeCalculateForm(id){
+ const r=FC_RECIPES.find(x=>x.id===id);if(!r)return;
+ const eligible=fcRecipeBranches(r),branch=(FC_BRANCH_FILTER!=='all'&&eligible.some(b=>b.id===FC_BRANCH_FILTER)?FC_BRANCH_FILTER:(r.recipe_scope==='independent'?r.owner_branch_id:fcDefaultBranch()));
+ if(!eligible.length){toast('No active branch is assigned to this recipe.',1);return;}
+ L.innerHTML='<div class="bk" data-a="close"></div><form class="md fc-form-panel" id="fcRecipeCalculateForm" data-id="'+id+'" role="dialog" aria-modal="true" aria-label="Calculate recipe cost"><h3>Calculate Recipe Cost</h3><p class="note">'+esc(r.name)+'</p><div class="fl"><label>Branch *</label><select name="branch_id">'+eligible.map(b=>'<option value="'+b.id+'" '+(b.id===branch?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div><div class="fl"><label>Pricing Method</label><select name="mode" id="fcRecipeCalcMode"><option value="basic">Basic Food Cost Percentage</option><option value="advanced">Advanced Full Cost-Based Pricing</option></select></div><div class="fl"><label>Target Food Cost Percentage (%)</label><input name="food_target" type="number" min="0.1" max="99.9" step="0.1" value="30"></div><div class="fl" id="fcRecipeMarginWrap" hidden><label>Target Profit Margin (%)</label><input name="margin_target" type="number" min="0.1" max="99.9" step="0.1" value="30"></div><div id="fcRecipeExtraCosts" hidden><div class="fl"><label>Labor Cost per Batch</label><input name="labor" type="number" min="0" step="0.01" value="0"></div><div class="fl"><label>Packaging Cost per Batch</label><input name="packaging" type="number" min="0" step="0.01" value="0"></div><div class="fl"><label>Overhead Cost per Batch</label><input name="overhead" type="number" min="0" step="0.01" value="0"></div></div><div class="fl"><label>Actual Selling Price per Serving (optional)</label><input name="actual_price" type="number" min="0.01" step="0.01" placeholder="Enter current menu price"></div><div class="tb"><button type="submit" class="btn pri">Calculate & Save History</button><button type="button" class="btn" data-a="close">Cancel</button></div></form>';
+ $('#fcRecipeCalcMode').addEventListener('change',()=>{const a=$('#fcRecipeCalcMode').value==='advanced';$('#fcRecipeMarginWrap').hidden=!a;$('#fcRecipeExtraCosts').hidden=!a;});
+}
+async function calculateFoodRecipe(e){
+ e.preventDefault();const f=e.target,fd=new FormData(f),mode=fd.get('mode'),number=(k)=>Number(fd.get(k)||0);
+ const args={p_recipe_id:f.dataset.id,p_branch_id:fd.get('branch_id'),p_calculation_mode:mode,p_target_food_cost_pct:number('food_target'),p_target_profit_margin_pct:number('margin_target')||30,p_labor_cost:number('labor'),p_packaging_cost:number('packaging'),p_overhead_cost:number('overhead'),p_actual_selling_price:fd.get('actual_price')?number('actual_price'):null};
+ const btn=f.querySelector('[type="submit"]');btn.disabled=true;
+ try{const {data,error}=await sb.rpc('edmel_food_cost_calculate_recipe',args);if(error)throw error;closeL();await loadFoodCostingData(true);FC_TAB='history';render();toast('Recipe cost calculated and historical snapshot saved.');}
+ catch(ex){btn.disabled=false;toast(ex.message||'Could not calculate recipe cost.',1);}
+}
+function fcCalculatorResult(form){
+ const fd=new FormData(form),mode=fd.get('mode'),ingredient=Number(fd.get('ingredient_cost')||0),labor=Number(fd.get('labor')||0),pack=Number(fd.get('packaging')||0),overhead=Number(fd.get('overhead')||0),servings=Number(fd.get('servings')||1),foodTarget=Number(fd.get('food_target')||30),margin=Number(fd.get('margin_target')||30),actual=Number(fd.get('actual_price')||0);
+ const total=ingredient+(mode==='advanced'?labor+pack+overhead:0),per=servings>0?total/servings:0;
+ const suggested=mode==='basic'?(foodTarget>0?ingredient/servings/(foodTarget/100):0):(margin<100?per/(1-margin/100):0);
+ const price=actual>0?actual:suggested,gross=price-per,foodPct=price>0?ingredient/servings/price*100:0,marginPct=price>0?gross/price*100:0;
+ return {ingredient,total,per,suggested,gross,foodPct,marginPct,mode};
+}
+function foodCostingCalculatorPanel(){
+ const branch=fcDefaultBranch();
+ return '<section class="bs-panel"><div class="fc-head"><div><h3>Standalone Food Cost Calculator</h3><p class="mu">Calculate a menu price without creating a recipe. Saved runs are retained in Cost History.</p></div></div><form id="fcStandaloneCalculator"><div class="fc-calculator-grid"><label class="fl">Branch<select name="branch_id">'+fcActiveBranches().map(b=>'<option value="'+b.id+'" '+(b.id===branch?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label><label class="fl">Pricing Method<select name="mode" id="fcStandaloneMode"><option value="basic">Basic Food Cost Percentage</option><option value="advanced">Advanced Full Cost-Based Pricing</option></select></label><label class="fl">Ingredient Cost per Batch<input name="ingredient_cost" type="number" min="0" step="0.01" value="0" required></label><label class="fl">Servings per Batch<input name="servings" type="number" min="0.0001" step="0.0001" value="1" required></label><label class="fl">Target Food Cost (%)<input name="food_target" type="number" min="0.1" max="99.9" step="0.1" value="30" required></label><label class="fl">Actual Selling Price per Serving (optional)<input name="actual_price" type="number" min="0.01" step="0.01" placeholder="Current menu price"></label></div><div id="fcStandaloneAdvanced" hidden><div class="fc-calculator-grid"><label class="fl">Labor Cost per Batch<input name="labor" type="number" min="0" step="0.01" value="0"></label><label class="fl">Packaging Cost per Batch<input name="packaging" type="number" min="0" step="0.01" value="0"></label><label class="fl">Overhead Cost per Batch<input name="overhead" type="number" min="0" step="0.01" value="0"></label><label class="fl">Target Profit Margin (%)<input name="margin_target" type="number" min="0.1" max="99.9" step="0.1" value="30"></label></div></div><div class="fc-calculator-results" id="fcStandaloneResults"><div><small>Suggested Selling Price</small><b>'+fcMoney(0)+'</b></div><div><small>Food Cost Percentage</small><b>—</b></div><div><small>Estimated Gross Profit</small><b>'+fcMoney(0)+'</b></div><div><small>Estimated Gross Profit Margin</small><b>—</b></div></div><div class="tb"><button type="submit" class="btn pri">Calculate & Save History</button></div><p class="note">Gross profit is an estimate before any expenses not included above. It is not net profit.</p></form></section>';
+}
+function updateStandaloneCalculatorPreview(){
+ const f=$('#fcStandaloneCalculator');if(!f)return;
+ const mode=f.elements.mode.value,advanced=$('#fcStandaloneAdvanced');advanced.hidden=mode!=='advanced';
+ const result=fcCalculatorResult(f),box=$('#fcStandaloneResults');
+ box.innerHTML='<div><small>Suggested Selling Price</small><b>'+fcMoney(result.suggested)+'</b></div><div><small>Food Cost Percentage</small><b>'+result.foodPct.toFixed(1)+'%</b></div><div><small>Estimated Gross Profit</small><b>'+fcMoney(result.gross)+'</b></div><div><small>Estimated Gross Profit Margin</small><b>'+result.marginPct.toFixed(1)+'%</b></div>';
+}
+async function saveStandaloneCalculator(e){
+ e.preventDefault();const f=e.target,fd=new FormData(f),n=k=>Number(fd.get(k)||0),mode=fd.get('mode');
+ const args={p_restaurant_id:CURRENT_RESTAURANT_ID,p_branch_id:fd.get('branch_id'),p_calculation_mode:mode,p_ingredient_cost:n('ingredient_cost'),p_labor_cost:n('labor'),p_packaging_cost:n('packaging'),p_overhead_cost:n('overhead'),p_servings:n('servings'),p_target_food_cost_pct:n('food_target'),p_target_profit_margin_pct:n('margin_target')||30,p_actual_selling_price:fd.get('actual_price')?n('actual_price'):null};
+ const btn=f.querySelector('[type="submit"]');btn.disabled=true;
+ try{const {data,error}=await sb.rpc('edmel_food_cost_save_calculator_snapshot',args);if(error)throw error;await loadFoodCostingData(true);FC_TAB='history';render();toast('Calculation saved to Cost History.');}
+ catch(ex){btn.disabled=false;toast(ex.message||'Could not save calculation.',1);}
+}
+function foodCostingHistoryPanel(){
+ const rows=FC_SNAPSHOTS.filter(s=>FC_BRANCH_FILTER==='all'||s.branch_id===FC_BRANCH_FILTER).map(s=>'<tr><td>'+esc(new Date(s.calculated_at).toLocaleString())+'</td><td>'+esc(fcBranchName(s.branch_id))+'</td><td>'+esc(s.recipe_name_snapshot)+'</td><td>'+esc(s.calculation_type.replaceAll('_',' '))+'</td><td>'+fcMoney(s.total_cost)+'</td><td>'+fcMoney(s.cost_per_serving)+'</td><td>'+fcMoney(s.suggested_selling_price||0)+'</td><td>'+fcMoney(s.estimated_gross_profit||0)+'</td></tr>').join('');
+ return '<section class="bs-panel"><div class="fc-head"><div><h3>Cost History</h3><p class="mu">Saved calculations are immutable snapshots. Later ingredient price changes do not rewrite past results.</p></div><button class="btn" data-a="fc-refresh">Refresh</button></div><div class="tw"><table class="inv-table"><thead><tr><th>Calculated</th><th>Branch</th><th>Recipe / Source</th><th>Method</th><th>Total Cost</th><th>Cost / Serving</th><th>Suggested Price</th><th>Gross Profit</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">No saved cost calculations yet.</td></tr>')+'</tbody></table></div></section>';
+}
+function foodCostingPage(){
+ if(!FC_LOADED&&!FC_LOADING)loadFoodCostingData();
+ if(FC_LOADING)return '<section class="bs-panel"><h3>Food Costing</h3><p class="mu">Loading ingredients, recipes and cost history…</p></section>';
+ if(FC_ERROR)return '<section class="bs-panel"><h3>Food Costing</h3><p class="note">'+esc(FC_ERROR)+'</p><button class="btn" data-a="fc-refresh">Retry</button></section>';
+ const tabs=[['ingredients','Ingredient Management'],['recipes','Recipe Management'],['calculator','Food Cost Calculator'],['history','Cost History']];
+ return '<div class="fc-workspace"><div class="fc-workspace-tabs">'+tabs.map(t=>'<button class="btn '+(FC_TAB===t[0]?'pri':'')+'" data-a="fc-tab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="fc-toolbar"><label class="fl">Branch view<select id="fcBranchFilter"><option value="all" '+(FC_BRANCH_FILTER==='all'?'selected':'')+'>All branches</option>'+fcActiveBranches().map(b=>'<option value="'+b.id+'" '+(FC_BRANCH_FILTER===b.id?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label><span class="mu">'+esc(fcBranchName(FC_BRANCH_FILTER==='all'?'':FC_BRANCH_FILTER))+'</span></div>'+(FC_TAB==='ingredients'?foodCostingIngredientsPanel():FC_TAB==='recipes'?fcRecipeRows():FC_TAB==='calculator'?foodCostingCalculatorPanel():foodCostingHistoryPanel())+'</div>';
+}
+function archiveFoodRecipe(id){
+ const r=FC_RECIPES.find(x=>x.id===id);if(!r||!confirm('Archive this recipe? Existing cost history will be preserved.'))return;
+ sb.from('food_cost_recipes').update({is_active:false}).eq('id',id).eq('restaurant_id',CURRENT_RESTAURANT_ID).then(async result=>{if(result.error){toast(result.error.message||'Could not archive recipe.',1);return;}await loadFoodCostingData(true);toast('Recipe archived.');});
+}
+
+A['fc-tab']=t=>{FC_TAB=t.dataset.v||'ingredients';render()};
+A['fc-recipe-add']=()=>openFoodRecipeForm();
+A['fc-recipe-edit']=t=>openFoodRecipeForm(t.dataset.id||'');
+A['fc-recipe-calc']=t=>fcRecipeCalculateForm(t.dataset.id||'');
+A['fc-recipe-archive']=t=>archiveFoodRecipe(t.dataset.id||'');
+A['fc-recipe-add-row']=()=>$('#fcRecipeItems')?.insertAdjacentHTML('beforeend',fcRecipeIngredientRow(null));
+A['fc-recipe-remove-row']=t=>{const row=t.closest('.fc-recipe-item-row');if(row&&$('#fcRecipeItems').children.length>1)row.remove();};
+document.addEventListener('change',e=>{if(e.target.id==='fcBranchFilter'){FC_BRANCH_FILTER=e.target.value||'all';render();}else if(e.target.id==='fcStandaloneMode'){updateStandaloneCalculatorPreview();}else if(e.target.id==='fcRecipeCalcMode'){const a=e.target.value==='advanced';$('#fcRecipeMarginWrap').hidden=!a;$('#fcRecipeExtraCosts').hidden=!a;}});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#fcStandaloneCalculator'))updateStandaloneCalculatorPreview();});
+document.addEventListener('submit',e=>{if(e.target.id==='fcIngredientForm')saveFoodIngredient(e);else if(e.target.id==='fcCategoryForm')saveFoodCategory(e);else if(e.target.id==='fcPriceForm')saveFoodPrice(e);else if(e.target.id==='fcRecipeForm')saveFoodRecipe(e);else if(e.target.id==='fcRecipeCalculateForm')calculateFoodRecipe(e);else if(e.target.id==='fcStandaloneCalculator')saveStandaloneCalculator(e);});
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){A[t.dataset.a](t,e)}});
 document.addEventListener('change',e=>{if(e.target.id==='tmBranchSelect'){TABLE_BRANCH_ID=e.target.value||'';refreshTables().catch(error=>toast(error.message||'Unable to load selected branch tables.',1));}});
