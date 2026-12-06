@@ -3875,14 +3875,17 @@ function fcBatchRowHtml(){
 }
 function fcCalculatorResult(form){
  const fd=new FormData(form),mode=fd.get('mode'),lines=fcBatchIngredientRows();
- const ingredient=lines.reduce((sum,line)=>sum+(line.cost===null?0:line.cost),0);
+ // Match the database: round each ingredient line to four decimals before summing.
+ const ingredient=lines.reduce((sum,line)=>sum+(line.cost===null?0:Number(line.cost.toFixed(4))),0);
  const labor=Number(fd.get('labor')||0),pack=Number(fd.get('packaging')||0),overhead=Number(fd.get('overhead')||0);
  const servings=Number(fd.get('servings')||1),foodTarget=Number(fd.get('food_target')||30),margin=Number(fd.get('margin_target')||30);
  const actual=Number(fd.get('actual_price')||0),total=ingredient+(mode==='advanced'?labor+pack+overhead:0);
  const per=servings>0?total/servings:0,ingredientPer=servings>0?ingredient/servings:0;
- const suggested=mode==='basic'?(foodTarget>0?ingredientPer/(foodTarget/100):0):(margin<100?per/(1-margin/100):0);
- const price=actual>0?actual:suggested,gross=price-per,foodPct=price>0?ingredientPer/price*100:0,marginPct=price>0?gross/price*100:0;
- return {ingredient,total,per,ingredientPer,suggested,gross,foodPct,marginPct,mode,price,lines};
+ const rawSuggested=mode==='basic'?(foodTarget>0?ingredientPer/(foodTarget/100):0):(margin<100?per/(1-margin/100):0);
+ const suggested=Number(rawSuggested.toFixed(2));
+ const hasActual=actual>0,selectedPrice=hasActual?actual:suggested;
+ const gross=selectedPrice-per,foodPct=selectedPrice>0?ingredientPer/selectedPrice*100:0,marginPct=selectedPrice>0?gross/selectedPrice*100:0;
+ return {ingredient,total,per,ingredientPer,suggested,gross,foodPct,marginPct,mode,actual,hasActual,selectedPrice,lines};
 }
 function foodCostingCalculatorPanel(){
  const branch=fcDefaultBranch();
@@ -3914,11 +3917,11 @@ function updateStandaloneCalculatorPreview(){
  '<div><small>Total Batch Cost</small><b>'+fcMoney(result.total)+'</b></div>'+
  '<div><small>Cost per Serving</small><b>'+fcMoney(result.per)+'</b></div>'+
  '<div><small>Suggested Selling Price</small><b>'+fcMoney(result.suggested)+'</b></div>'+
- '<div><small>Actual Selling Price</small><b>'+(result.price>0?fcMoney(result.price):'—')+'</b></div>'+
- '<div><small>Food Cost Percentage</small><b>'+result.foodPct.toFixed(1)+'%</b></div>'+
- '<div><small>Estimated Gross Profit at Selected Price</small><b>'+fcMoney(result.gross)+'</b></div>'+
+ '<div><small>Actual Selling Price</small><b>'+(result.hasActual?fcMoney(result.actual):'Not entered')+'</b></div>'+
+ '<div><small>Food Cost % at '+(result.hasActual?'Actual':'Suggested')+' Price</small><b>'+result.foodPct.toFixed(1)+'%</b></div>'+
+ '<div><small>Estimated Gross Profit at '+(result.hasActual?'Actual':'Suggested')+' Price</small><b>'+fcMoney(result.gross)+'</b></div>'+
  '<div><small>Estimated Gross Profit Margin</small><b>'+result.marginPct.toFixed(1)+'%</b></div>'+
- '<div><small>Difference vs Suggested Price</small><b>'+(result.price>0?fcMoney(result.price-result.suggested):'—')+'</b></div>';
+ '<div><small>Difference vs Suggested Price</small><b>'+(result.hasActual?fcMoney(result.actual-result.suggested):'—')+'</b></div>';
 }
 async function saveStandaloneCalculator(e){
  e.preventDefault();const f=e.target,fd=new FormData(f),n=k=>Number(fd.get(k)||0),mode=fd.get('mode');
