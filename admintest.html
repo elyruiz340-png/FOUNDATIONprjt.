@@ -3811,9 +3811,9 @@ async function saveFoodRecipe(e){
  const ingredients=[...f.querySelectorAll('.fc-recipe-item-row')].map((row,index)=>({ingredient_id:row.querySelector('[name="ingredient_id"]').value,quantity:Number(row.querySelector('[name="quantity"]').value),unit:row.querySelector('[name="unit"]').value,sort_order:index})).filter(x=>x.ingredient_id);
  if(!ingredients.length){toast('Add at least one ingredient to this recipe.',1);return;}
  if(ingredients.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0)){toast('Enter a valid quantity for every ingredient.',1);return;}
- const recipe={id:f.dataset.id||null,restaurant_id:CURRENT_RESTAURANT_ID,name:String(fd.get('name')||'').trim(),category:fd.get('category'),description:fd.get('description'),recipe_scope:scope,sharing_mode:mode||null,owner_branch_id:scope==='independent'?fd.get('owner_branch_id'):null,yield_quantity:Number(fd.get('yield_quantity')),yield_unit:fd.get('yield_unit'),servings:Number(fd.get('servings')),is_active:existingRecipe?existingRecipe.is_active:true};
- const branchIds=scope==='shared'&&mode==='selected_branches'?fd.getAll('branch_ids'):[];
  const existingRecipe=FC_RECIPES.find(x=>x.id===f.dataset.id);
+ const recipe={id:f.dataset.id||null,restaurant_id:CURRENT_RESTAURANT_ID,name:String(fd.get('name')||'').trim(),category:fd.get('category'),description:fd.get('description'),recipe_scope:scope,sharing_mode:mode||null,owner_branch_id:scope==='independent'?fd.get('owner_branch_id'):null,yield_quantity:Number(fd.get('yield_quantity')),yield_unit:fd.get('yield_unit'),servings:Number(fd.get('servings')),is_active:existingRecipe?existingRecipe.is_active:true};
+ const branchIds=scope==='shared'&&mode==='selected_branches'?fd.getAll('branch_ids'):[ ];
  if(!recipe.name||!Number.isFinite(recipe.yield_quantity)||recipe.yield_quantity<=0||!Number.isFinite(recipe.servings)||recipe.servings<=0){toast('Complete the recipe name, yield and servings.',1);return;}
  const btn=f.querySelector('[type="submit"]');btn.disabled=true;
  try{const {data,error}=await sb.rpc('edmel_food_cost_save_recipe',{p_recipe:recipe,p_ingredients:ingredients,p_branch_ids:branchIds});if(error)throw error;closeL();await loadFoodCostingData(true);toast('Recipe saved.');}
