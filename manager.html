@@ -1033,7 +1033,8 @@ const managerSettingDefinitions=[
  {key:"discounts_vouchers",label:"Discounts & Vouchers",description:"Discount programs and voucher rules.",icon:"🏷️"},
  {key:"payment_methods",label:"Payment Methods",description:"Enabled payment options and fees.",icon:"💳"},
  {key:"receipt_settings",label:"Receipt Settings",description:"Receipt appearance and business details.",icon:"🖨️"},
- {key:"food_costing",label:"Food Costing & Recipes",description:"Ingredient costing, shared recipes and branch-specific recipe access.",icon:"🍲"}
+ {key:"food_costing",label:"Food Costing & Recipes",description:"Ingredient costing, shared recipes and branch-specific recipe access.",icon:"🍲"},
+ {key:"customer_dashboard",label:"Customer Ordering Dashboard",description:"Customer-facing ordering layout, colors, typography and hero presentation.",icon:"🛍️"}
 ];
 let managerBusinessSettingsRequest=0,managerBusinessSettingsData={},managerSettingsEditorGroup=null,managerSettingsActiveGroup=null;
 function managerBranchSettingPermissions(){
@@ -1161,6 +1162,16 @@ function managerSettingsFields(data,group){
    return '<article class="manager-setting-record"><div class="manager-setting-record-head"><div><h3>'+managerSettingsEscape(item.name)+'</h3><p>'+managerSettingsEscape(category)+' · '+managerSettingsEscape(item.base_unit)+' · '+scope+'</p></div>'+managerSettingsStatus(item.is_active)+'</div>'+managerSettingsFieldsGrid([managerSettingsField("Branch purchase price",price?money(price.price_amount)+" / "+price.price_unit:"No price recorded"),managerSettingsField("Effective date",price?.effective_from||null)])+'</article>';
   }).join("");
   return managerSettingsSection("Ingredients","Read-only ingredient catalog and purchase prices for your assigned branch",rows?'<div class="manager-setting-record-list">'+rows+'</div>':'<div class="manager-setting-empty">No active ingredients are available to this branch yet.</div>');
+ }
+ if(group==="customer_dashboard"){
+  const template=data.template_key||"modern-bistro";
+  const labels={"modern-bistro":"Modern Bistro","feast-grid":"Feast Grid","bistro-tabs":"Bistro Tabs","immersive-story":"Immersive Story"};
+  return managerSettingsSection("Customer Ordering appearance","Published presentation settings for this branch",managerSettingsFieldsGrid([
+   managerSettingsField("Template",labels[template]||template),managerSettingsField("Accent color",data.accent_color),
+   managerSettingsField("Page background",data.background_color),managerSettingsField("Text color",data.text_color),
+   managerSettingsField("Font family",data.font_family),managerSettingsField("Hero subtitle",data.hero_subtitle),
+   managerSettingsField("Hero section",data.show_hero===false?"Hidden":"Visible"),managerSettingsField("Hero image",data.hero_image_url?"Configured":"Not configured")
+  ]));
  }
  if(group==="receipt_settings"){
   const settings=data.settings&&typeof data.settings==="object"?data.settings:{};
