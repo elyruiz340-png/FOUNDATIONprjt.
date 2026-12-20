@@ -2875,7 +2875,7 @@ function adminBranchUpdateDashboardPreview(){
   }
  });
 }
-document.addEventListener('change',e=>{if(e.target?.dataset?.ui2==='customer-branch'){CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=e.target.value||'';refreshPanels();}if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard')adminBranchUpdateDashboardPreview();});
+document.addEventListener('change',e=>{if(e.target?.dataset?.ui2==='customer-branch'){window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=e.target.value||'';window.refreshPanels();}if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard')adminBranchUpdateDashboardPreview();});
 function adminBranchNewRow(list){
  if(list==='rules'&&BRANCH_SETTINGS_EDITOR_GROUP==='service_charge')return {rule_name:'',display_label:'Service Charge',charge_type:'percentage',rate:0,applies_to:['dine_in'],is_mandatory:false,is_active:false,effective_from:null,effective_to:null,tax_treatment:'not_configured',notes:''};
  if(list==='rules')return {rule_name:'',tax_type:'sales_tax',rate:0,calculation_method:'exclusive',tax_scope:'all',effective_from:null,effective_to:null,is_active:false,notes:''};
@@ -3132,7 +3132,7 @@ async function loadAdminBranchReadiness(branchId){
   }finally{
     ADMIN_BRANCH_READINESS_LOADING=false;
     if(S.page==='branches')render();
-    else if(S.page==='systemSettings')refreshPanels();
+    else if(S.page==='systemSettings')window.refreshPanels();
   }
 }
 function adminBranchReadinessMarkup(branchId,allowActions=false){
@@ -4157,7 +4157,7 @@ settings:()=>{
   <div class="bs-coming-note"><span class="bd wn">● Business profile connected</span><b>Jurisdiction details are saved to Supabase</b><span>Tax rates, tax calculations, service charges and legal compliance are not activated by this profile. Configure and validate those separately before using them in checkout.</span></div>
  </section>
 `
- :active.id==='appearance'?customerDashboardAppearanceHtml()
+ :active.id==='appearance'?window.customerDashboardAppearanceHtml()
  :active.id==='orders'?`<div class="bs-linked-page">${PG.orders()}</div>`
  :active.id==='menu'?`<div class="bs-linked-page">${menuPage()}</div>`
  :active.id==='inventory'?`<div class="bs-linked-page">${PG.inv()}</div>`
@@ -6647,15 +6647,16 @@ const colorPresets=[
   {name:'Bronze',value:'#795638'},
   {name:'Charcoal',value:'#343A40'}
 ];
-let CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID='';
+window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID='';
 
 function customerDashboardAppearanceHtml(){
+  window.customerDashboardAppearanceHtml=customerDashboardAppearanceHtml;
   if(CURRENT_AUTH_ROLE!=='owner')return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Customer-facing ordering page layout and branding.</p></div></div><p class="note">Only the restaurant Owner can edit this branch-level appearance. Managers can submit changes through the existing approval workflow.</p></section>';
   const branches=ADMIN_BRANCH_ROWS.filter(branch=>branch.is_active===true);
   if(!branches.some(branch=>branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID))CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=(branches.find(branch=>branch.is_default===true)||branches[0]||{}).id||'';
   const options=branches.map(branch=>'<option value="'+esc(branch.id)+'" '+(branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'selected':'')+'>'+esc(branch.name)+(branch.is_default?' · Main Branch':'')+'</option>').join('');
   const status=ADMIN_BRANCH_LOADING&&!ADMIN_BRANCH_LOADED?'<p class="note">Loading available branches…</p>':!ADMIN_BRANCH_LOADED?'<div class="bs-coming-note"><span class="bd er">● Branches unavailable</span><b>Could not load branch information</b><span>'+esc(ADMIN_BRANCH_ERROR||'Refresh the page and try again. If the problem continues, check your branch access and connection.')+'</span></div>':!branches.length?'<p class="note">No active branches are available for configuration.</p>':'<div class="bs-profile-grid"><label class="bs-field" for="customerDashboardBranch">Branch</label><select id="customerDashboardBranch" data-ui2="customer-branch">'+options+'</select></div>';
-  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Choose the customer ordering layout and customize its colors, typography and hero section for a branch.</p></div></div>'+status+'<div class="wp-actions"><button type="button" class="btn pri" data-ui2="customer-edit" '+(!branches.length||!CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Customize Customer Ordering</button></div><p class="ui2-note">Branch settings remain separate from Admin dashboard appearance. Additional branches inherit Main Branch settings until an Owner saves a branch override.</p></section>';
+  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Choose the customer ordering layout and customize its colors, typography and hero section for a branch.</p></div></div>'+status+'<div class="wp-actions"><button type="button" class="btn pri" data-ui2="customer-edit" '+(!branches.length||!window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Customize Customer Ordering</button></div><p class="ui2-note">Branch settings remain separate from Admin dashboard appearance. Additional branches inherit Main Branch settings until an Owner saves a branch override.</p></section>';
 }
 
 function panelsHtml(){
@@ -6680,6 +6681,7 @@ function panelsHtml(){
   `;
 }
 function refreshPanels(){const a=$('#ui2Wrap');if(a)a.innerHTML=panelsHtml()}
+window.refreshPanels=refreshPanels;
 const prevPanel=window.wpPanelHtml;
 window.wpPanelHtml=function(){return prevPanel()+'<div id="ui2Wrap" style="display:contents">'+panelsHtml()+'</div>'};
 function updateAppearanceControl(k,value){
@@ -6711,7 +6713,7 @@ document.addEventListener('click',e=>{
   if(a==='preset')updateAppearanceControl('glassColor',b.dataset.color);
   else if(a==='frost-preset')updateAppearanceControl('glassFrost',b.dataset.frost);
   else if(a==='save')saveUI();
-  else if(a==='customer-edit'){const branch=ADMIN_BRANCH_ROWS.find(item=>item.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID&&item.is_active===true);if(!branch){toast('Select an active branch before customizing its customer ordering page.',1);return;}openBranchSettingsEditor(branch,'customer_dashboard');}
+  else if(a==='customer-edit'){const branch=ADMIN_BRANCH_ROWS.find(item=>item.id===window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID&&item.is_active===true);if(!branch){toast('Select an active branch before customizing its customer ordering page.',1);return;}openBranchSettingsEditor(branch,'customer_dashboard');}
   else if(a==='reset-glass'){
     UI.glass=DEF.glass;UI.glassColor=DEF.glassColor;UI.glassFrost=DEF.glassFrost;applyUI();refreshPanels();document.querySelectorAll('[data-ui2="save"]').forEach(x=>x.disabled=!dirty());
   }else if(a==='reset-type'){UI.title=UI.body=UI.small=100;applyUI();refreshPanels();document.querySelectorAll('[data-ui2="save"]').forEach(x=>x.disabled=!dirty())}
