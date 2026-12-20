@@ -907,6 +907,30 @@ document.body.dataset.orderingTemplate = CUSTOMER_ORDERING_TEMPLATES.includes(re
   ? requestedOrderingTemplate
   : "modern-bistro";
 
+function applyCustomerDashboardConfig(config){
+  const value=config&&typeof config==="object"?config:{};
+  const template=CUSTOMER_ORDERING_TEMPLATES.includes(value.template_key)?value.template_key:"modern-bistro";
+  if(!CUSTOMER_ORDERING_TEMPLATES.includes(requestedOrderingTemplate))document.body.dataset.orderingTemplate=template;
+  const root=document.documentElement;
+  const color=(candidate,fallback)=>/^#[0-9a-f]{6}$/i.test(String(candidate||""))?candidate:fallback;
+  root.style.setProperty("--ordering-accent",color(value.accent_color,"#238636"));
+  root.style.setProperty("--ordering-page",color(value.background_color,"#f7f1e8"));
+  root.style.setProperty("--ordering-text",color(value.text_color,"#2d2118"));
+  const fonts={Inter:"Inter,Arial,sans-serif",Roboto:"Roboto,Arial,sans-serif",Poppins:"Poppins,Arial,sans-serif",Montserrat:"Montserrat,Arial,sans-serif",Lato:"Lato,Arial,sans-serif",Georgia:"Georgia,serif"};
+  root.style.setProperty("--ordering-font-family",fonts[value.font_family]||fonts.Inter);
+  const hero=document.querySelector(".hero");
+  if(hero){
+    hero.hidden=value.show_hero===false;
+    const subtitle=hero.querySelector("p");
+    if(subtitle)subtitle.textContent=typeof value.hero_subtitle==="string"?value.hero_subtitle:"Scan • Order • Enjoy";
+    try{const image=value.hero_image_url?new URL(value.hero_image_url):null;hero.style.backgroundImage=image&&image.protocol==="https:"?'linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.16)),url("'+image.href.replace(/["\\\\]/g,"")+'")':"";}catch(_){hero.style.backgroundImage="";}
+  }
+  let themeStyle=document.getElementById("customerDashboardThemeStyle");
+  if(!themeStyle){themeStyle=document.createElement("style");themeStyle.id="customerDashboardThemeStyle";document.head.appendChild(themeStyle);}
+  themeStyle.textContent=".category-menu button.active,.mobile-cart-bar,.send-btn{background:var(--ordering-accent)!important}.hero{font-family:var(--ordering-font-family)}body{font-family:var(--ordering-font-family)}";
+  window.EDMEL_CUSTOMER_DASHBOARD_CONFIG=value;
+}
+
 const table =
   urlParams.get("table") || "";
 const sharedTableId = urlParams.get("table_id") || "";
@@ -951,8 +975,10 @@ async function resolveCustomerQrContext() {
     table_number: data.table_number,
     categories: Array.isArray(data.categories) ? data.categories : [],
     menu_items: Array.isArray(data.menu_items) ? data.menu_items : [],
-    restaurant_profile: data.restaurant_profile || null
+    restaurant_profile: data.restaurant_profile || null,
+    customer_dashboard: data.customer_dashboard || null
   };
+  applyCustomerDashboardConfig(data.customer_dashboard);
   document.getElementById("tableNumber").textContent = data.table_number;
   window.dispatchEvent(new CustomEvent("edmelcustomercontextready", {
     detail: window.EDMEL_CUSTOMER_CONTEXT
