@@ -2679,9 +2679,10 @@ async function bell(){
 }
 const dotU=()=>{$('#dot').style.display=(NT.some(n=>!n.r)||ADMIN_SECURITY_NOTIFICATIONS.some(n=>!n.is_read)||ADMIN_EXPENSE_NOTIFICATIONS.some(n=>!n.is_read)||ADMIN_APPROVAL_NOTIFICATIONS.some(n=>!n.is_read)||(CURRENT_AUTH_ROLE==='owner'&&ADMIN_BRANCH_REQUESTS.some(request=>request.status==='pending')))?'block':'none'};
 
+PG.systemSettings=()=>`<div class="bs-page"><main class="bs-content"><div class="bs-content-head"><div class="bs-head-icon">${I('cog',23)}</div><div class="bs-head-copy"><h2>System Settings</h2><p>Appearance and display preferences for the Admin Dashboard.</p></div></div>${wpPanelHtml()}<section class="bs-panel"><div class="bs-panel-head"><div class="bs-head-icon">${I('spark',22)}</div><div class="bs-head-copy"><h3>Admin Dashboard Branding</h3><p>Customize the font family, text scale and logo size used by the Admin Dashboard.</p></div></div><div class="bs-profile-grid"><label class="bs-field">Font Family<select id="appearanceFont"><option>Inter</option><option>Roboto</option><option>Poppins</option><option>Montserrat</option><option>Lato</option></select></label><label class="bs-field">Font Size <small id="fontScaleLabel">100%</small><input id="appearanceFontScale" type="range" min="90" max="115" step="5" value="100"></label><label class="bs-field">Logo Size <small id="logoScaleLabel">115%</small><input id="appearanceLogoScale" type="range" min="80" max="150" step="5" value="115"></label><div class="bs-field"><b>Live Preview</b><div id="appearancePreview" style="padding:18px;border:1px solid var(--line);border-radius:12px;margin-top:8px"><strong>EDMEL Restaurant</strong><p style="margin:8px 0 0">Admin Dashboard appearance preview</p></div></div></div><div class="wp-actions"><button type="button" class="btn pri" data-a="adminappearance-save">Save Branding</button></div></section></main></div>`;
 /* 9. NAVIGATION + INTERACTIONS */
 let navIndicatorFrame=0;
-function render(){const f=document.activeElement,id=f&&f.dataset&&f.dataset.c,v=f&&f.value;const title=NAV.find(n=>n[0]===S.page);$('#ttl').textContent=title?title[1]:S.page;$('#dockNav').querySelectorAll('button').forEach(b=>{const on=b.dataset.p==S.page;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});moveNavIndicator(true);const pg=$('#pg');pg.replaceChildren();pg.insertAdjacentHTML('afterbegin',PG[S.page]());dotU();if(S.page==='branches'&&!ADMIN_BRANCH_LOADED&&!ADMIN_BRANCH_LOADING)loadAdminBranches();if(id){const e=$('#pg [data-c="'+id+'"]');if(e){e.focus();if(e.type==='text'||e.type==='search'){e.value=v??e.value;try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}if(S.page==='settings'&&S.settingsSection==='tables')setTimeout(drawTableQrs,0);}
+function render(){const f=document.activeElement,id=f&&f.dataset&&f.dataset.c,v=f&&f.value;const title=NAV.find(n=>n[0]===S.page);$('#ttl').textContent=title?title[1]:(S.page==='systemSettings'?'System Settings':S.page);$('#dockNav').querySelectorAll('button').forEach(b=>{const on=b.dataset.p==S.page;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});moveNavIndicator(true);const pg=$('#pg');pg.replaceChildren();pg.insertAdjacentHTML('afterbegin',PG[S.page]());dotU();if(S.page==='branches'&&!ADMIN_BRANCH_LOADED&&!ADMIN_BRANCH_LOADING)loadAdminBranches();if(id){const e=$('#pg [data-c="'+id+'"]');if(e){e.focus();if(e.type==='text'||e.type==='search'){e.value=v??e.value;try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}if(S.page==='settings'&&S.settingsSection==='tables')setTimeout(drawTableQrs,0);}
 function go(p){S.page=p;S.f={};$('#app').classList.remove('mo');render();const workspace=$('#pg');if(workspace)workspace.scrollTop=0;window.scrollTo({top:0,behavior:'auto'})}
 const ADMIN_NOTIFICATION_PREFS_KEY='edmel_admin_notification_preferences_v1';
 function getAdminNotificationPrefs(){const v=ss(ADMIN_NOTIFICATION_PREFS_KEY)||{};return {soundEnabled:v.soundEnabled!==false,volume:Number.isFinite(Number(v.volume))?Math.max(0,Math.min(1,Number(v.volume))):.35,quietEnabled:v.quietEnabled===true,quietStart:/^([01]\d|2[0-3]):[0-5]\d$/.test(v.quietStart||'')?v.quietStart:'22:00',quietEnd:/^([01]\d|2[0-3]):[0-5]\d$/.test(v.quietEnd||'')?v.quietEnd:'07:00'};}
@@ -3131,7 +3132,7 @@ async function loadAdminBranchReadiness(branchId){
   }finally{
     ADMIN_BRANCH_READINESS_LOADING=false;
     if(S.page==='branches')render();
-    else if(S.page==='settings'&&S.settingsSection==='appearance')refreshPanels();
+    else if(S.page==='systemSettings')refreshPanels();
   }
 }
 function adminBranchReadinessMarkup(branchId,allowActions=false){
@@ -3361,7 +3362,7 @@ async function openAdminNotificationDetail(type,id){if(type==='branch'){ADMIN_NO
 function startAdminNotificationMonitor(){if(ADMIN_NOTIFICATION_MONITOR)window.clearInterval(ADMIN_NOTIFICATION_MONITOR);let initialized=false;const poll=async()=>{if(!CURRENT_RESTAURANT_ID||!CURRENT_AUTH_USER_ID)return;try{const [sr,ar,nr]=await Promise.all([sb.from('manager_security_notifications').select('id,event_type,title,message,is_read,created_at').eq('restaurant_id',CURRENT_RESTAURANT_ID).eq('recipient_user_id',CURRENT_AUTH_USER_ID).order('created_at',{ascending:false}).limit(30),sb.functions.invoke('manager-approval-inbox',{body:{action:'inbox',restaurant_id:CURRENT_RESTAURANT_ID,limit:100}}),sb.from('manager_expense_request_notifications').select('id,notification_type,title,message,is_read,created_at').eq('restaurant_id',CURRENT_RESTAURANT_ID).eq('recipient_role','admin').or('recipient_user_id.is.null,recipient_user_id.eq.'+CURRENT_AUTH_USER_ID).order('created_at',{ascending:false}).limit(100)]);if(sr.error||ar.error||nr.error||!ar.data?.success)return;ADMIN_SECURITY_NOTIFICATIONS=sr.data||[];ADMIN_EXPENSE_NOTIFICATIONS=nr.data||[];ADMIN_APPROVAL_NOTIFICATIONS=ar.data.notifications||[];if(CURRENT_AUTH_ROLE==='owner'&&!ADMIN_BRANCH_GOVERNANCE_LOADING)await loadAdminBranchGovernance();const all=[...ADMIN_SECURITY_NOTIFICATIONS.map(x=>({...x,k:'s'})),...(ar.data.notifications||[]).map(x=>({...x,k:'a'})),...ADMIN_EXPENSE_NOTIFICATIONS.map(x=>({...x,k:'e'})),...(CURRENT_AUTH_ROLE==='owner'?ADMIN_BRANCH_REQUESTS.filter(x=>x.status==='pending').map(x=>({...x,k:'b',title:'New Branch Request',message:x.request_data?.name||'Branch request'})):[])],ids=all.map(x=>x.k+':'+x.id);if(!initialized){ADMIN_NOTIFICATION_KNOWN_IDS=new Set(ids);initialized=true;return;}const fresh=all.filter(x=>!ADMIN_NOTIFICATION_KNOWN_IDS.has(x.k+':'+x.id)&&!x.is_read);ids.forEach(x=>ADMIN_NOTIFICATION_KNOWN_IDS.add(x));if(fresh.length){const rank={Critical:4,High:3,Normal:2,Informational:1},p=fresh.map(adminNotificationPriority).sort((a,b)=>rank[b]-rank[a])[0];playAdminNotificationSound(p);dotU();}}catch(_){}};poll();ADMIN_NOTIFICATION_MONITOR=window.setInterval(poll,60000);}
 const A={
 'account-profile':()=>{closeL();S.page='settings';S.settingsSection='profile';render();initAppearanceControls();},
-'account-settings':()=>{closeL();S.page='settings';S.settingsSection='appearance';render();},
+'account-settings':()=>{closeL();S.page='systemSettings';S.settingsSection='';if(window.wpOpen)wpOpen();render();initAppearanceControls();},
 'account-coming-soon':t=>{const p={help:['Help Center','The Help Center is not available yet.'],terms:['Terms & Conditions','The official Terms & Conditions have not been published yet.'],privacy:['Privacy Policy','The official Privacy Policy has not been published yet.']}[t.dataset.page]||['Coming Soon','This page is not available yet.'];L.innerHTML='<div class="bk" data-a="close"></div><section class="md notification-detail-panel" role="dialog" aria-modal="true" aria-labelledby="accountComingSoonTitle"><div class="notification-detail-head"><div><h2 id="accountComingSoonTitle">'+esc(p[0])+'</h2><p>Coming Soon</p></div><button class="ib" data-a="close" aria-label="Close">×</button></div><p>'+esc(p[1])+'</p><div class="tb"><button class="btn" data-a="close">Close</button></div></section>';L.querySelector('.ib')?.focus();},
 'notification-open':async t=>await openAdminNotificationDetail(t.dataset.type||'',t.dataset.id||''),
 'notification-pref-open':()=>{closeL();S.page='settings';S.settingsSection='notifications';render();},
@@ -3671,6 +3672,7 @@ invadjust:t=>inventoryAdjustForm(t.dataset.i),
   'voucher-delete':t=>deleteVoucher(t.dataset.id),
   profilepick:()=>$('#profileLogoFile')?.click(),
   profilesave:()=>saveRestaurantProfile(),
+  'adminappearance-save':()=>saveAdminAppearanceBranding(),
   settingsback:()=>{S.settingsSection=null;render()}
 };
 /* Show a 4px scrollbar only while its own region is actively scrolling. */
@@ -4154,14 +4156,8 @@ settings:()=>{
   </div>
   <div class="bs-coming-note"><span class="bd wn">● Business profile connected</span><b>Jurisdiction details are saved to Supabase</b><span>Tax rates, tax calculations, service charges and legal compliance are not activated by this profile. Configure and validate those separately before using them in checkout.</span></div>
  </section>
- <section class="bs-panel"><div class="bs-panel-head"><div class="bs-head-icon">${I('spark',22)}</div><div class="bs-head-copy"><h3>Appearance & Branding</h3><p>Customize font and logo sizing across all dashboards.</p></div></div>
- <div class="bs-profile-grid">
- <label class="bs-field">Font Family<select id="appearanceFont"><option>Inter</option><option>Roboto</option><option>Poppins</option><option>Montserrat</option><option>Lato</option></select></label>
- <label class="bs-field">Font Size <small id="fontScaleLabel">100%</small><input id="appearanceFontScale" type="range" min="90" max="115" step="5" value="100"></label>
- <label class="bs-field">Logo Size <small id="logoScaleLabel">115%</small><input id="appearanceLogoScale" type="range" min="80" max="150" step="5" value="115"></label>
- <div class="bs-field"><b>Live Preview</b><div id="appearancePreview" style="padding:18px;border:1px solid var(--line);border-radius:12px;margin-top:8px"><strong>EDMEL Restaurant</strong><p style="margin:8px 0 0">Your dashboard appearance preview</p></div></div>
- </div></section>`
- :active.id==='appearance'?wpPanelHtml()
+`
+ :active.id==='appearance'?customerDashboardAppearanceHtml()
  :active.id==='orders'?`<div class="bs-linked-page">${PG.orders()}</div>`
  :active.id==='menu'?`<div class="bs-linked-page">${menuPage()}</div>`
  :active.id==='inventory'?`<div class="bs-linked-page">${PG.inv()}</div>`
@@ -6064,6 +6060,16 @@ function initAppearanceControls(){const a=PROFILE.appearance_settings||{};const 
 function updateAppearancePreview(){const f=$('#appearanceFont'),fs=$('#appearanceFontScale'),ls=$('#appearanceLogoScale'),p=$('#appearancePreview');if(!f||!fs||!ls||!p)return;const scale=Number(fs.value)/100,logo=Number(ls.value);$('#fontScaleLabel').textContent=Math.round(scale*100)+'%';$('#logoScaleLabel').textContent=logo+'%';p.style.fontFamily=f.value+',Arial,sans-serif';p.style.fontSize=(16*scale)+'px';p.innerHTML=`<strong style="display:inline-flex;align-items:center;gap:10px"><span style="width:${30*logo/100}px;height:${30*logo/100}px;border-radius:8px;background:#2f7650;display:inline-block"></span>EDMEL Restaurant</strong><p style="margin:8px 0 0">Your dashboard appearance preview</p>`;}
 document.addEventListener('input',e=>{if(['appearanceFont','appearanceFontScale','appearanceLogoScale'].includes(e.target.id))updateAppearancePreview()});
 document.addEventListener('input',e=>{if(e.target.id==='notificationVolume'){const label=$('#notificationVolumeLabel');if(label)label.textContent=e.target.value+'%';}});
+async function saveAdminAppearanceBranding(){
+  if(!(window.wpProfileReady&&wpProfileReady())){toast('Restaurant settings are still loading. Please try again in a moment.',1);return;}
+  const appearance_settings={...(PROFILE.appearance_settings||{}),font_family:$('#appearanceFont')?.value||'Inter',font_scale:Math.min(1.15,Math.max(.9,(Number($('#appearanceFontScale')?.value)||100)/100)),logo_scale:Math.min(1.5,Math.max(.8,(Number($('#appearanceLogoScale')?.value)||115)/100))};
+  const btn=$('#pg [data-a="adminappearance-save"]');if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  const {data,error}=await sb.from('restaurants').update({appearance_settings}).eq('id',CURRENT_RESTAURANT_ID).select('id').maybeSingle();
+  if(error||!data){if(btn){btn.disabled=false;btn.textContent='Save Branding';}toast(error?.message||'Admin appearance was not saved. Check your Owner access.',1);return;}
+  PROFILE.appearance_settings=appearance_settings;
+  await writeAdminAudit('Admin Dashboard Appearance','Updated Admin Dashboard font and logo settings','admin_dashboard_appearance',CURRENT_RESTAURANT_ID,{font_family:appearance_settings.font_family,font_scale:appearance_settings.font_scale,logo_scale:appearance_settings.logo_scale});
+  toast('Admin Dashboard branding saved.');if(btn){btn.disabled=false;btn.textContent='Save Branding';}
+}
 async function saveRestaurantProfile(){
   const name=$('#profileName')?.value.trim()||'';
   const email=$('#profileEmail')?.value.trim()||'';
@@ -6071,8 +6077,7 @@ async function saveRestaurantProfile(){
   if(!name){toast('Business name is required.',1);return;}
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Enter a valid business email.',1);return;}
   if(website && !/^https?:\/\//i.test(website)){toast('Website must start with http:// or https://.',1);return;}
-  const appearance_settings={...(PROFILE.appearance_settings||{}),font_family:$('#appearanceFont')?.value||'Inter',font_scale:Math.min(1.15,Math.max(.9,(Number($('#appearanceFontScale')?.value)||100)/100)),logo_scale:Math.min(1.5,Math.max(.8,(Number($('#appearanceLogoScale')?.value)||115)/100))};
-  const currency=$('#businessCurrency')?.value||'PHP';
+    const currency=$('#businessCurrency')?.value||'PHP';
   const timezone=$('#businessTimezone')?.value||'Asia/Manila';
   const countryCode=$('#businessCountry')?.value||'PH';
   const taxRegistration=$('#businessTaxRegistration')?.value||'NOT_SET';
@@ -6082,7 +6087,7 @@ async function saveRestaurantProfile(){
     try{operatingHoursPayload=collectOperatingHours();}
     catch(validationError){toast(validationError.message||'Check the operating hours.',1);return;}
   }
-  const profilePayload={name,address:$('#profileAddress')?.value.trim()||null,contact_number:$('#profilePhone')?.value.trim()||null,email:email||null,website:website||null,appearance_settings,currency,timezone,...(operatingHoursDirty?{operating_hours:operatingHoursPayload}:{})};
+  const profilePayload={name,address:$('#profileAddress')?.value.trim()||null,contact_number:$('#profilePhone')?.value.trim()||null,email:email||null,website:website||null,currency,timezone,...(operatingHoursDirty?{operating_hours:operatingHoursPayload}:{})};
   const btn=$('#pg [data-a="profilesave"]');if(btn){btn.disabled=true;btn.textContent='Saving…';}
   const {data,error}=await sb.from('restaurants').update(profilePayload).eq('id',CURRENT_RESTAURANT_ID).select('id').maybeSingle();
   if(error||!data){if(btn){btn.disabled=false;btn.textContent='Save Changes';}toast(error?.message||'No restaurant profile was updated. Check your owner/admin access.',1);return;}
@@ -6107,7 +6112,7 @@ $('#pg').addEventListener('change',async e=>{
 load=async function(manual){
   await originalLoad(manual);
   if(!G.hidden)return;
-  try{await loadRestaurantProfile();if(S.page==='settings'){render();initAppearanceControls();}}catch(e){toast('Could not load restaurant profile: '+(e.message||String(e)),1);}
+  try{await loadRestaurantProfile();if(S.page==='settings'||S.page==='systemSettings'){render();if(S.page==='systemSettings')initAppearanceControls();}}catch(e){toast('Could not load restaurant profile: '+(e.message||String(e)),1);}
   try{await loadMenuData();if(S.page==='menu')render();}
   catch(e){menuLoadError=e.message||String(e);if(S.page==='menu')render();}
   try{await loadStaffData();if(S.page==='staff')render();}
@@ -6630,7 +6635,7 @@ window.wpSyncFromProfile=function(){
   saved=norm({glass:a.glass_opacity,glassColor:a.glass_color,glassFrost:a.glass_frost_px,...(a.type_scale||{})});
   UI={...saved};applyUI();
   try{localStorage.setItem(UK,JSON.stringify(saved))}catch(e){}
-  if(S.page==='settings'&&S.settingsSection==='appearance')refreshPanels();
+  if(S.page==='systemSettings')refreshPanels();
 };
 const dirty=()=>JSON.stringify(UI)!==JSON.stringify(saved);
 const colorPresets=[
@@ -6672,7 +6677,7 @@ function panelsHtml(){
   ${row('title','Titles')}${row('body','Body text')}${row('small','Small text / labels')}
   <div class="ui2-prev"><h4>Order #1024 · Table 5</h4><p>Body text looks like this in tables, forms and descriptions.</p><small>Small label · updated just now</small></div>
   <div class="wp-actions"><button type="button" class="btn pri" data-ui2="save" ${dirty()?'':'disabled'}>Save</button><button type="button" class="btn" data-ui2="reset-type">Reset text size</button></div></section>
-  ${customerDashboardAppearanceHtml()}`;
+  `;
 }
 function refreshPanels(){const a=$('#ui2Wrap');if(a)a.innerHTML=panelsHtml()}
 const prevPanel=window.wpPanelHtml;
@@ -6716,7 +6721,7 @@ document.addEventListener('click',e=>{
 let sbIntro=false,pgIntro=false;const cuDone={};
 function afterRender(){
   const pg=$('#pg');if(!pg)return;pg.dataset.page=S.page||'';
-  if(!(S.page==='settings'&&S.settingsSection==='appearance')&&dirty()){UI={...saved};applyUI()}
+  if(S.page!=='systemSettings'&&dirty()){UI={...saved};applyUI()}
   if(!sbIntro&&!document.body.classList.contains('locked')&&!reduce()){sbIntro=true;const r=document.documentElement;r.classList.add('hl-intro-sb');setTimeout(()=>r.classList.remove('hl-intro-sb'),1300)}
   if(pg.querySelector('.hl-sk')||pg.classList.contains('is-loading'))return;
   if(!pgIntro&&pg.children.length&&!reduce()){pgIntro=true;const r=document.documentElement;
