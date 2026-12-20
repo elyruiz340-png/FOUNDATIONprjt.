@@ -53,6 +53,7 @@ Deno.serve(async (req: Request) => {
     const allowedSettingsGroups = new Set([
       "business_profile", "tax", "service_charge",
       "discounts_vouchers", "payment_methods", "receipt_settings", "food_costing",
+      "customer_dashboard",
     ]);
     const allowedSettingsActions = new Set(["view", "manage", "request", "approve"]);
     for (const assignment of assignments) {
