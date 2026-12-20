@@ -2874,7 +2874,7 @@ function adminBranchUpdateDashboardPreview(){
   }
  });
 }
-document.addEventListener('change',e=>{if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard')adminBranchUpdateDashboardPreview();});
+document.addEventListener('change',e=>{if(e.target?.dataset?.ui2==='customer-branch'){CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=e.target.value||'';refreshPanels();}if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard')adminBranchUpdateDashboardPreview();});
 function adminBranchNewRow(list){
  if(list==='rules'&&BRANCH_SETTINGS_EDITOR_GROUP==='service_charge')return {rule_name:'',display_label:'Service Charge',charge_type:'percentage',rate:0,applies_to:['dine_in'],is_mandatory:false,is_active:false,effective_from:null,effective_to:null,tax_treatment:'not_configured',notes:''};
  if(list==='rules')return {rule_name:'',tax_type:'sales_tax',rate:0,calculation_method:'exclusive',tax_scope:'all',effective_from:null,effective_to:null,is_active:false,notes:''};
@@ -3131,6 +3131,7 @@ async function loadAdminBranchReadiness(branchId){
   }finally{
     ADMIN_BRANCH_READINESS_LOADING=false;
     if(S.page==='branches')render();
+    else if(S.page==='settings'&&S.settingsSection==='appearance')refreshPanels();
   }
 }
 function adminBranchReadinessMarkup(branchId,allowActions=false){
@@ -3286,7 +3287,7 @@ function renderAdminBranchCreateReview(){
   const summary=editing?
     '<div class="branch-review-grid"><div class="branch-review-item"><small>Branch Name</small><b>'+compare(branch?.name,name)+'</b></div><div class="branch-review-item"><small>Branch Code</small><b>'+compare(branch?.code,code)+'</b></div><div class="branch-review-item"><small>Timezone</small><b>'+compare(branch?.timezone||'Restaurant default',timezone)+'</b></div><div class="branch-review-item"><small>Address</small><b>'+compare(branch?.address||'Not provided',address)+'</b></div><div class="branch-review-item"><small>Operating Hours</small><b>'+compare(adminBranchOperatingHoursSummary(branch?.operating_hours),hours)+'</b></div><div class="branch-review-item"><small>Menu Catalog</small><b>'+compare(branch?.menu_catalog_mode||'inherit',menuMode)+'</b></div></div>' :
     '<div class="branch-review-grid"><div class="branch-review-item"><small>Branch Name</small><b>'+esc(name)+'</b></div><div class="branch-review-item"><small>Branch Code</small><b>'+esc(code)+'</b></div><div class="branch-review-item"><small>Timezone</small><b>'+esc(timezone)+'</b></div><div class="branch-review-item"><small>Address</small><b>'+esc(address)+'</b></div><div class="branch-review-item"><small>Operating Hours</small><b>'+esc(hours)+'</b></div><div class="branch-review-item"><small>Menu Catalog</small><b>'+esc(menuLabel)+'</b></div></div>';
-  panel.innerHTML=summary+'<h4 style="margin:14px 0 6px">Business & Operations Modes</h4><div class="branch-review-grid">'+labels+'</div>'+(editing&&branch?adminBranchReadinessMarkup(branch.id,true):'')+(editing&&branch?'<h4 style="margin:14px 0 6px">Branch Settings</h4><div class="branch-setting-actions">'+ADMIN_BRANCH_EDITOR_GROUPS.map(([key,label])=>'<button class="btn" type="button" data-a="branch-settings-edit" data-id="'+esc(branch.id)+'" data-group="'+esc(key)+'">'+esc(label)+'</button>').join('')+'</div>':'')+'<h4 style="margin:14px 0 6px">Branch Governance</h4>'+renderAdminBranchGovernance()+'<div class="msg ai" style="max-width:none;margin-top:12px">'+(editing?'Only the selected branch profile, operating hours and configuration modes are updated. Historical transactions, staff assignments, tables, QR tokens and stock balances remain unchanged.':'Inventory definitions are provisioned with zero opening quantities. Existing stock balances, transactions, staff assignments, tables, QR tokens and printer registrations are not copied.')+'</div>';
+  panel.innerHTML=summary+'<h4 style="margin:14px 0 6px">Business & Operations Modes</h4><div class="branch-review-grid">'+labels+'</div>'+(editing&&branch?adminBranchReadinessMarkup(branch.id,true):'')+(editing&&branch?'<h4 style="margin:14px 0 6px">Branch Settings</h4><div class="branch-setting-actions">'+ADMIN_BRANCH_EDITOR_GROUPS.filter(([key])=>key!=='customer_dashboard').map(([key,label])=>'<button class="btn" type="button" data-a="branch-settings-edit" data-id="'+esc(branch.id)+'" data-group="'+esc(key)+'">'+esc(label)+'</button>').join('')+'</div>':'')+'<h4 style="margin:14px 0 6px">Branch Governance</h4>'+renderAdminBranchGovernance()+'<div class="msg ai" style="max-width:none;margin-top:12px">'+(editing?'Only the selected branch profile, operating hours and configuration modes are updated. Historical transactions, staff assignments, tables, QR tokens and stock balances remain unchanged.':'Inventory definitions are provisioned with zero opening quantities. Existing stock balances, transactions, staff assignments, tables, QR tokens and printer registrations are not copied.')+'</div>';
 }
 function openBranchWorkspace(mode,branch,modes,draftId=''){
  const editing=mode==='edit';ADMIN_BRANCH_WORKSPACE_MODE=editing?'edit':'create';ADMIN_BRANCH_WORKSPACE_BRANCH=editing?branch:null;ADMIN_BRANCH_WORKSPACE_DRAFT_ID=editing?'':(draftId||'');ADMIN_BRANCH_EDIT_CURRENT_MODES=editing?{...(modes||{})}:{};
@@ -3647,7 +3648,7 @@ invadjust:t=>inventoryAdjustForm(t.dataset.i),
   tablerotate:async t=>{const x=tableById(t.dataset.id);if(!x)return;if(!confirm('Regenerate this QR code? The old QR will stop working.'))return;try{const d=await tableRpc('halina_rotate_table_qr',{p_restaurant_id:CURRENT_RESTAURANT_ID,p_table_id:x.id});x.token=d.token;toast('QR code regenerated');render();setTimeout(drawTableQrs,0)}catch(e){toast(e.message,1)}},
   tablesdownloadall:async()=>{try{if(!window.JSZip)throw new Error('QR archive library is unavailable. Use Print All QR Codes instead.');drawTableQrs();await new Promise(r=>setTimeout(r,250));const zip=new JSZip();let count=0;HALINA_TABLES.forEach(t=>{const el=document.getElementById('tmqr-'+t.id),img=el?.querySelector('img'),canvas=el?.querySelector('canvas');const data=img?.src||canvas?.toDataURL('image/png');if(data){zip.file('HALINA-'+t.table_number.replace(/[^a-z0-9_-]/gi,'_')+'-QR.png',data.split(',')[1],{base64:true});count++}});if(!count)throw new Error('No QR codes are available to download.');const blob=await zip.generateAsync({type:'blob'});const u=URL.createObjectURL(blob);const link=document.createElement('a');link.href=u;link.download='HALINA-All-Table-QR-Codes.zip';link.click();setTimeout(()=>URL.revokeObjectURL(u),1500);toast(count+' QR codes packaged')}catch(e){toast(e.message,1)}},
   tablesprintall:()=>tablePrintAll(),
-  settingsection:t=>{S.settingsSection=t.dataset.v;if(S.settingsSection==='appearance'&&window.wpOpen)wpOpen();render();if(S.settingsSection==='receipt')loadReceiptSettings();if(S.settingsSection==='menu')refreshMenu();if(S.settingsSection==='profile')initAppearanceControls();if(S.settingsSection==='tables')refreshTables().catch(e=>toast(e.message,1));if(S.settingsSection==='tax')loadTaxRules();if(S.settingsSection==='servicecharge')loadServiceChargeRules();if(S.settingsSection==='payments')loadPaymentMethods();if(S.settingsSection==='discounts')loadDiscountSettings()},
+  settingsection:t=>{S.settingsSection=t.dataset.v;if(S.settingsSection==='appearance'&&window.wpOpen)wpOpen();render();if(S.settingsSection==='appearance'&&CURRENT_AUTH_ROLE==='owner'&&!ADMIN_BRANCH_LOADED&&!ADMIN_BRANCH_LOADING)loadAdminBranches();if(S.settingsSection==='receipt')loadReceiptSettings();if(S.settingsSection==='menu')refreshMenu();if(S.settingsSection==='profile')initAppearanceControls();if(S.settingsSection==='tables')refreshTables().catch(e=>toast(e.message,1));if(S.settingsSection==='tax')loadTaxRules();if(S.settingsSection==='servicecharge')loadServiceChargeRules();if(S.settingsSection==='payments')loadPaymentMethods();if(S.settingsSection==='discounts')loadDiscountSettings()},
   'taxrules-refresh':()=>loadTaxRules(),
   'taxrule-toggle':t=>toggleTaxRule(t.dataset.id),
   'taxrule-delete':t=>deleteTaxRule(t.dataset.id),
@@ -6641,6 +6642,17 @@ const colorPresets=[
   {name:'Bronze',value:'#795638'},
   {name:'Charcoal',value:'#343A40'}
 ];
+let CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID='';
+
+function customerDashboardAppearanceHtml(){
+  if(CURRENT_AUTH_ROLE!=='owner')return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Customer-facing ordering page layout and branding.</p></div></div><p class="note">Only the restaurant Owner can edit this branch-level appearance. Managers can submit changes through the existing approval workflow.</p></section>';
+  const branches=ADMIN_BRANCH_ROWS.filter(branch=>branch.is_active===true);
+  if(!branches.some(branch=>branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID))CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=(branches.find(branch=>branch.is_default===true)||branches[0]||{}).id||'';
+  const options=branches.map(branch=>'<option value="'+esc(branch.id)+'" '+(branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'selected':'')+'>'+esc(branch.name)+(branch.is_default?' · Main Branch':'')+'</option>').join('');
+  const status=ADMIN_BRANCH_LOADING&&!ADMIN_BRANCH_LOADED?'<p class="note">Loading available branches…</p>':!ADMIN_BRANCH_LOADED?'<p class="note">Branch information is not loaded yet.</p>':!branches.length?'<p class="note">No active branches are available for configuration.</p>':'<div class="bs-profile-grid"><label class="bs-field" for="customerDashboardBranch">Branch</label><select id="customerDashboardBranch" data-ui2="customer-branch">'+options+'</select></div>';
+  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Choose the customer ordering layout and customize its colors, typography and hero section for a branch.</p></div></div>'+status+'<div class="wp-actions"><button type="button" class="btn pri" data-ui2="customer-edit" '+(!branches.length||!CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Customize Customer Ordering</button></div><p class="ui2-note">Branch settings remain separate from Admin dashboard appearance. Additional branches inherit Main Branch settings until an Owner saves a branch override.</p></section>';
+}
+
 function panelsHtml(){
   const row=(k,l)=>`<div class="ui2-row"><label for="ui2-${k}">${l}</label><input id="ui2-${k}" type="range" data-ui2="${k}" min="${RNG[k][0]}" max="${RNG[k][1]}" step="1" value="${UI[k]}"><output id="ui2o-${k}">${UI[k]}%${k==='glassFrost'?' blur':''}</output></div>`;
   const ui=document.documentElement.dataset.ui;
@@ -6659,7 +6671,8 @@ function panelsHtml(){
   <section class="bs-panel" id="ui2Type"><div class="bs-panel-head"><div class="bs-head-icon">${I('spark',22)}</div><div class="bs-head-copy"><h3>Text size</h3><p>Adjust titles, body text and small labels across the dashboard.</p></div></div>
   ${row('title','Titles')}${row('body','Body text')}${row('small','Small text / labels')}
   <div class="ui2-prev"><h4>Order #1024 · Table 5</h4><p>Body text looks like this in tables, forms and descriptions.</p><small>Small label · updated just now</small></div>
-  <div class="wp-actions"><button type="button" class="btn pri" data-ui2="save" ${dirty()?'':'disabled'}>Save</button><button type="button" class="btn" data-ui2="reset-type">Reset text size</button></div></section>`;
+  <div class="wp-actions"><button type="button" class="btn pri" data-ui2="save" ${dirty()?'':'disabled'}>Save</button><button type="button" class="btn" data-ui2="reset-type">Reset text size</button></div></section>
+  ${customerDashboardAppearanceHtml()}`;
 }
 function refreshPanels(){const a=$('#ui2Wrap');if(a)a.innerHTML=panelsHtml()}
 const prevPanel=window.wpPanelHtml;
@@ -6693,6 +6706,7 @@ document.addEventListener('click',e=>{
   if(a==='preset')updateAppearanceControl('glassColor',b.dataset.color);
   else if(a==='frost-preset')updateAppearanceControl('glassFrost',b.dataset.frost);
   else if(a==='save')saveUI();
+  else if(a==='customer-edit'){const branch=ADMIN_BRANCH_ROWS.find(item=>item.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID&&item.is_active===true);if(!branch){toast('Select an active branch before customizing its customer ordering page.',1);return;}openBranchSettingsEditor(branch,'customer_dashboard');}
   else if(a==='reset-glass'){
     UI.glass=DEF.glass;UI.glassColor=DEF.glassColor;UI.glassFrost=DEF.glassFrost;applyUI();refreshPanels();document.querySelectorAll('[data-ui2="save"]').forEach(x=>x.disabled=!dirty());
   }else if(a==='reset-type'){UI.title=UI.body=UI.small=100;applyUI();refreshPanels();document.querySelectorAll('[data-ui2="save"]').forEach(x=>x.disabled=!dirty())}
