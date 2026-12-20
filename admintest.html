@@ -6650,7 +6650,6 @@ const colorPresets=[
 window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID='';
 
 function customerDashboardAppearanceHtml(){
-  window.customerDashboardAppearanceHtml=customerDashboardAppearanceHtml;
   if(CURRENT_AUTH_ROLE!=='owner')return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Customer-facing ordering page layout and branding.</p></div></div><p class="note">Only the restaurant Owner can edit this branch-level appearance. Managers can submit changes through the existing approval workflow.</p></section>';
   const branches=ADMIN_BRANCH_ROWS.filter(branch=>branch.is_active===true);
   if(!branches.some(branch=>branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID))CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=(branches.find(branch=>branch.is_default===true)||branches[0]||{}).id||'';
@@ -6658,6 +6657,7 @@ function customerDashboardAppearanceHtml(){
   const status=ADMIN_BRANCH_LOADING&&!ADMIN_BRANCH_LOADED?'<p class="note">Loading available branches…</p>':!ADMIN_BRANCH_LOADED?'<div class="bs-coming-note"><span class="bd er">● Branches unavailable</span><b>Could not load branch information</b><span>'+esc(ADMIN_BRANCH_ERROR||'Refresh the page and try again. If the problem continues, check your branch access and connection.')+'</span></div>':!branches.length?'<p class="note">No active branches are available for configuration.</p>':'<div class="bs-profile-grid"><label class="bs-field" for="customerDashboardBranch">Branch</label><select id="customerDashboardBranch" data-ui2="customer-branch">'+options+'</select></div>';
   return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Choose the customer ordering layout and customize its colors, typography and hero section for a branch.</p></div></div>'+status+'<div class="wp-actions"><button type="button" class="btn pri" data-ui2="customer-edit" '+(!branches.length||!window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Customize Customer Ordering</button></div><p class="ui2-note">Branch settings remain separate from Admin dashboard appearance. Additional branches inherit Main Branch settings until an Owner saves a branch override.</p></section>';
 }
+window.customerDashboardAppearanceHtml=customerDashboardAppearanceHtml;
 
 function panelsHtml(){
   const row=(k,l)=>`<div class="ui2-row"><label for="ui2-${k}">${l}</label><input id="ui2-${k}" type="range" data-ui2="${k}" min="${RNG[k][0]}" max="${RNG[k][1]}" step="1" value="${UI[k]}"><output id="ui2o-${k}">${UI[k]}%${k==='glassFrost'?' blur':''}</output></div>`;
