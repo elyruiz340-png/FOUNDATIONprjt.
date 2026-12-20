@@ -141,6 +141,19 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Unable to load this restaurant profile." }, 500);
     }
 
+    const { data: dashboardResult, error: dashboardError } = await admin.rpc(
+      "edmel_get_customer_ordering_template",
+      { p_restaurant_id: table.restaurant_id, p_branch_id: table.branch_id },
+    );
+    if (dashboardError) {
+      // Presentation is non-critical: retain QR ordering with the safe built-in default.
+      console.error("Customer dashboard configuration lookup failed:", dashboardError.message);
+    }
+    const customerDashboard = dashboardResult?.success === true &&
+      dashboardResult.config && typeof dashboardResult.config === "object"
+      ? dashboardResult.config
+      : null;
+
     return json({
       success: true,
       restaurant_id: table.restaurant_id,
@@ -150,6 +163,7 @@ Deno.serve(async (req: Request) => {
       categories: categories || [],
       menu_items: menuItems,
       restaurant_profile: restaurantProfile || null,
+      customer_dashboard: customerDashboard,
     });
   } catch (error) {
     console.error("Customer QR resolver error:", error);
