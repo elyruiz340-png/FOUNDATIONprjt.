@@ -2888,7 +2888,7 @@ function adminBranchJsonChangedKeys(before,after){
   const keys=[...new Set([...Object.keys(before||{}),...Object.keys(after||{})])];
   return keys.filter(key=>JSON.stringify((before||{})[key])!==JSON.stringify((after||{})[key]));
 }
-async function openBranchSettingsEditor(branch,group){
+async function openBranchSettingsEditor(branch,group,selectedTemplate){
   if(CURRENT_AUTH_ROLE!=='owner'){
     toast('Only the restaurant Owner can edit branch settings from Admin.',1);return;
   }
@@ -2909,7 +2909,7 @@ async function openBranchSettingsEditor(branch,group){
     if(group==='business_profile'&&effective.restaurant&&typeof effective.restaurant==='object')delete effective.restaurant.operating_hours;
     const mode=data.inheritance_mode||'inherit';
     const currentJson=JSON.stringify(effective,null,2);
-    BRANCH_SETTINGS_EDITOR_DRAFT=JSON.parse(currentJson);
+    BRANCH_SETTINGS_EDITOR_DRAFT=JSON.parse(currentJson);\n    if(group==='customer_dashboard'&&['modern-bistro','feast-grid','bistro-tabs','immersive-story'].includes(selectedTemplate))BRANCH_SETTINGS_EDITOR_DRAFT.template_key=selectedTemplate;
     const warning=mode==='independent'
       ? ''
       : mode==='inherit'
@@ -3448,7 +3448,7 @@ addbr:()=>{if(CURRENT_AUTH_ROLE!=='owner'){toast('Only the restaurant Owner can 
   setAdminBranchCreateStep(ADMIN_BRANCH_CREATE_STEP+1);
 },
 'branch-create-back':()=>setAdminBranchCreateStep(ADMIN_BRANCH_CREATE_STEP-1),
-'branch-settings-edit':t=>{const branch=ADMIN_BRANCH_ROWS.find(x=>x.id===(t.dataset.id||ADMIN_BRANCH_SELECTED_ID));if(branch)openBranchSettingsEditor(branch,t.dataset.group||'');},
+'branch-settings-edit':t=>{const branch=ADMIN_BRANCH_ROWS.find(x=>x.id===(t.dataset.id||ADMIN_BRANCH_SELECTED_ID));if(branch)openBranchSettingsEditor(branch,t.dataset.group||'');},\n'customer-template-select':t=>{if(CURRENT_AUTH_ROLE!=='owner'){toast('Only the restaurant Owner can customize customer ordering appearance.',1);return;}const branch=ADMIN_BRANCH_ROWS.find(x=>x.id===window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID&&x.is_active===true);if(!branch){toast('Select an active branch before choosing a template.',1);return;}openBranchSettingsEditor(branch,'customer_dashboard',t.dataset.template||'');},
 'branch-settings-review':()=>reviewBranchSettingsPayload(),
 'branch-settings-review-cancel':()=>{BRANCH_SETTINGS_EDITOR_REVIEW=null;const panel=$('#branchSettingsReview');if(panel)panel.hidden=true;},
 'branch-settings-confirm':()=>saveBranchSettingsOverride(),
@@ -6655,7 +6655,14 @@ function customerDashboardAppearanceHtml(){
   if(!branches.some(branch=>branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID))CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=(branches.find(branch=>branch.is_default===true)||branches[0]||{}).id||'';
   const options=branches.map(branch=>'<option value="'+esc(branch.id)+'" '+(branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'selected':'')+'>'+esc(branch.name)+(branch.is_default?' · Main Branch':'')+'</option>').join('');
   const status=ADMIN_BRANCH_LOADING&&!ADMIN_BRANCH_LOADED?'<p class="note">Loading available branches…</p>':!ADMIN_BRANCH_LOADED?'<div class="bs-coming-note"><span class="bd er">● Branches unavailable</span><b>Could not load branch information</b><span>'+esc(ADMIN_BRANCH_ERROR||'Refresh the page and try again. If the problem continues, check your branch access and connection.')+'</span></div>':!branches.length?'<p class="note">No active branches are available for configuration.</p>':'<div class="bs-profile-grid"><label class="bs-field" for="customerDashboardBranch">Branch</label><select id="customerDashboardBranch" data-ui2="customer-branch">'+options+'</select></div>';
-  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Choose the customer ordering layout and customize its colors, typography and hero section for a branch.</p></div></div>'+status+'<div class="wp-actions"><button type="button" class="btn pri" data-ui2="customer-edit" '+(!branches.length||!window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Customize Customer Ordering</button></div><p class="ui2-note">Branch settings remain separate from Admin dashboard appearance. Additional branches inherit Main Branch settings until an Owner saves a branch override.</p></section>';
+  const templates=[
+    {key:'modern-bistro',name:'Modern Bistro',desc:'Clean, elegant and balanced.',layout:'<div style="display:flex;gap:5px;padding:7px"><i style="width:28%;height:46px;border-radius:6px;background:#d8e4d7"></i><div style="flex:1;display:grid;gap:5px"><b style="height:8px;width:75%;background:#355b45;border-radius:5px"></b><i style="height:6px;width:90%;background:#d5d5ca;border-radius:5px"></i><i style="height:18px;background:#e4e7dc;border-radius:5px"></i></div></div>'},
+    {key:'feast-grid',name:'Feast Grid',desc:'Food-first menu grid layout.',layout:'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px">'+Array.from({length:6},(_,i)=>'<i style="height:39px;border-radius:4px;background:'+['#d9b99a','#d8e1d4','#e8d8bc','#c9d8d4','#e1c9bd','#d6d5bd'][i]+'"></i>').join('')+'</div>'},
+    {key:'bistro-tabs',name:'Bistro Tabs',desc:'Organized menu with category tabs.',layout:'<div style="padding:7px;display:grid;gap:7px"><div style="display:flex;gap:4px"><i style="height:13px;flex:1;background:#355b45;border-radius:8px"></i><i style="height:13px;flex:1;background:#deded4;border-radius:8px"></i><i style="height:13px;flex:1;background:#deded4;border-radius:8px"></i></div><div style="display:grid;gap:5px"><i style="height:17px;background:#e4e7dc;border-radius:4px"></i><i style="height:17px;background:#e4e7dc;border-radius:4px"></i><i style="height:17px;background:#e4e7dc;border-radius:4px"></i></div></div>'},
+    {key:'immersive-story',name:'Immersive Story',desc:'Large hero and editorial feel.',layout:'<div style="padding:7px"><i style="display:block;height:52px;border-radius:6px;background:linear-gradient(110deg,#294a39,#a6a17c)"></i><div style="display:flex;gap:5px;margin-top:6px"><i style="height:31px;flex:1;background:#e4d6c4;border-radius:5px"></i><i style="height:31px;flex:1;background:#d5ded1;border-radius:5px"></i></div></div>'}
+  ];
+  const cards=templates.map(t=>'<article class="bs-panel customer-template-card" style="padding:12px;min-width:0"><div aria-hidden="true" style="height:104px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#f7f1e8"><div style="height:24px;background:#294a39;color:white;padding:5px 7px;font-size:9px;font-weight:700">HALINA BISTRO CAFE</div>'+t.layout+'</div><h4 style="margin:10px 0 3px">'+esc(t.name)+'</h4><p class="note" style="min-height:32px;margin:0 0 10px">'+esc(t.desc)+'</p><button type="button" class="btn pri" style="width:100%" data-a="customer-template-select" data-template="'+esc(t.key)+'" '+(!branches.length||!window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Choose &amp; Customize</button></article>').join('');
+  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Select one of the four customer ordering designs. Choose a branch, then customize its appearance.</p></div></div>'+status+'<div class="bs-panel-head" style="margin-top:18px"><div class="bs-head-copy"><h3>Choose a Template</h3><p>All four layouts are shown below. Selecting one opens its customization and preview editor.</p></div></div><div class="customer-template-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">'+cards+'</div><p class="ui2-note">Selecting a template does not save immediately. Review and confirm changes in the existing branch settings editor. Other branches continue to inherit Main Branch settings until an Owner saves a branch override.</p></section>';
 }
 window.customerDashboardAppearanceHtml=customerDashboardAppearanceHtml;
 
