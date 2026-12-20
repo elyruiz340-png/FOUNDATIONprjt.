@@ -1529,6 +1529,17 @@ html[data-ui="glass"][data-glass-adj="1"] header{
 @media(max-width:720px){.md.customer-dashboard-designer-dialog{width:98vw!important;height:96vh!important;max-height:96vh!important;padding:12px!important}.customer-dashboard-designer-dialog .customer-dashboard-designer{grid-template-columns:1fr!important;gap:10px!important}.customer-dashboard-designer-dialog .customer-designer-preview-panel{grid-row:1!important;min-height:480px!important}.customer-dashboard-designer-dialog .customer-designer-controls{grid-row:2!important}.customer-dashboard-designer-dialog .customer-designer-templates{grid-row:3!important;grid-column:auto!important}.customer-dashboard-designer-dialog .customer-designer-template-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}.customer-dashboard-designer-dialog .customer-designer-device-frame{width:min(340px,88vw)!important;height:500px!important;min-height:0!important}.customer-dashboard-designer-dialog .branch-mode-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}.customer-dashboard-designer-dialog .branch-editor-actions{margin:0 -12px -12px!important;padding:10px 12px max(10px,env(safe-area-inset-bottom))!important}.customer-dashboard-designer-dialog .branch-reason-field{grid-template-columns:1fr!important}}
 @media(max-width:420px){.customer-dashboard-designer-dialog .customer-designer-device-frame{width:260px!important;height:455px!important}.customer-dashboard-designer-dialog .customer-designer-preview-toolbar{align-items:flex-start!important;flex-direction:column!important}}
 
+/* Customer dashboard designer: override the shared compact branch-editor sizing rule.
+   The aria-label selector on the shared staff-focus panel is more specific than the
+   original designer rule, so this targeted selector must win without changing other dialogs. */
+.md.staff-focus-panel.customer-dashboard-designer-dialog[aria-label="Branch settings editor"]{
+  box-sizing:border-box!important;
+  width:98vw!important;
+  max-width:1800px!important;
+  height:96vh!important;
+  max-height:96vh!important;
+  padding:22px!important;
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
