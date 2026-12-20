@@ -4739,34 +4739,42 @@ html[data-ui="glass"][data-glass-adj="1"] .md.focus-panel{
 .notification-pref-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px solid var(--bd)}.notification-pref-row label{display:grid;gap:4px}.notification-pref-row small{color:var(--mu);font-size:12px}.notification-quiet-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0}
 @media(max-width:620px){.notification-list-panel{inset:0;width:100%;max-height:none;border-radius:0;padding:16px}.md.notification-detail-panel{inset:0;top:0;left:0;transform:none;width:100vw;height:100dvh;max-height:none;border-radius:0;padding:20px 16px;overflow-y:auto}.notification-inbox-footer{align-items:flex-start;flex-direction:column}.notification-quiet-times{grid-template-columns:1fr}}
 
-/* Large mobile-first customer template gallery */
-#customerDashboardAppearance .customer-template-grid{align-items:stretch}
-#customerDashboardAppearance .customer-phone-frame{width:220px;max-width:100%;height:398px;padding:8px 7px 9px;border:3px solid #59615e;border-radius:30px;background:#151918;box-shadow:0 8px 20px rgba(0,0,0,.25);position:relative;box-sizing:border-box}
-#customerDashboardAppearance .customer-phone-speaker{height:7px;width:54px;border-radius:8px;background:#39413e;margin:0 auto 5px}
-#customerDashboardAppearance .customer-phone-screen{height:calc(100% - 12px);overflow:hidden;border-radius:19px;background:#f7f1e8;color:#2d2118;font:10px Arial,sans-serif}
-#customerDashboardAppearance .customer-phone-hero{padding:12px 10px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:7px;background-size:cover;background-position:center}
-#customerDashboardAppearance .customer-phone-hero small{font-size:8px;letter-spacing:.08em;font-weight:700}
-#customerDashboardAppearance .customer-phone-hero b{font-family:Georgia,serif;font-size:18px;line-height:1.05}
-#customerDashboardAppearance .customer-phone-hero span{font-size:9px}
-#customerDashboardAppearance .customer-phone-content{padding:11px 9px;display:grid;gap:9px}
-#customerDashboardAppearance .customer-phone-content>b{font-size:10px}
-#customerDashboardAppearance .customer-phone-pills{display:flex;gap:6px}
-#customerDashboardAppearance .customer-phone-pills i{flex:1;text-align:center;border-radius:7px;padding:7px 3px;background:#315b43;color:#fff;font-style:normal;font-size:9px;font-weight:700}
-#customerDashboardAppearance .customer-phone-pills i+i{background:#e5e4d9;color:#354238}
-#customerDashboardAppearance .customer-phone-food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#customerDashboardAppearance .customer-phone-food-grid i{height:58px;border-radius:8px;background:linear-gradient(145deg,#d5b18e,#8eaa82)}
-#customerDashboardAppearance .customer-phone-food-grid i:nth-child(2n){background:linear-gradient(145deg,#d8dfc9,#b77f61)}
-#customerDashboardAppearance .customer-phone-food-grid.feast i{height:76px}
-#customerDashboardAppearance .customer-phone-lines{display:grid;gap:6px}
-#customerDashboardAppearance .customer-phone-lines i{height:7px;border-radius:6px;background:#deded4}
-#customerDashboardAppearance .customer-phone-tabs{display:flex;gap:5px;overflow:hidden}
-#customerDashboardAppearance .customer-phone-tabs i{font-style:normal;background:#e5e4d9;padding:6px 9px;border-radius:20px;font-size:8px}
-#customerDashboardAppearance .customer-phone-tabs i:first-child{background:#315b43;color:#fff}
-#customerDashboardAppearance .customer-phone-list{display:grid;gap:8px}
-#customerDashboardAppearance .customer-phone-list i{height:48px;border-radius:7px;background:linear-gradient(90deg,#d5b18e 0 30%,#e5e4d9 30% 100%)}
-#customerDashboardAppearance .customer-phone-feature{height:82px;border-radius:10px;background:linear-gradient(145deg,#d3a77d,#6f8667)}
-@media(max-width:700px){#customerDashboardAppearance .customer-template-grid{grid-template-columns:1fr}#customerDashboardAppearance .customer-phone-frame{width:240px;height:430px}}
-
+/* Customer Ordering Appearance — clean opaque mobile template gallery */
+#customerDashboardAppearance{background:#1c2020!important;border:1px solid #343b38!important;opacity:1!important}
+#customerDashboardAppearance .halina-gallery-branch{background:#242a28!important;border:1px solid #39423e!important;border-radius:12px!important;padding:14px!important;margin:14px 0 22px!important}
+#customerDashboardAppearance .halina-gallery-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:18px 2px 14px!important}
+#customerDashboardAppearance .halina-gallery-heading h3{margin:0 0 4px!important;font-size:17px!important;color:#f3f5f3!important}
+#customerDashboardAppearance .halina-gallery-heading p{margin:0!important;color:#aeb8b2!important;font-size:12px!important}
+#customerDashboardAppearance .halina-gallery-heading>span{flex:none!important;border:1px solid #3c5147!important;border-radius:20px!important;padding:6px 10px!important;color:#a8ddbd!important;font-size:10px!important;font-weight:700!important;letter-spacing:.06em!important}
+#customerDashboardAppearance .halina-template-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important}
+#customerDashboardAppearance .halina-template-card{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important;padding:18px!important;gap:14px!important;background:#252b29!important;border:1px solid #3b4540!important;border-radius:16px!important;box-shadow:0 5px 15px rgba(0,0,0,.22)!important;opacity:1!important}
+#customerDashboardAppearance .halina-template-phone{width:220px!important;max-width:100%!important;height:390px!important;flex:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;position:relative!important;box-sizing:border-box!important;padding:9px 8px 10px!important;border:3px solid #69736d!important;border-radius:31px!important;background:#101513!important;box-shadow:0 7px 18px rgba(0,0,0,.35)!important;color:#253229!important;opacity:1!important}
+#customerDashboardAppearance .halina-phone-top{height:24px!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 7px!important;border-radius:17px 17px 0 0!important;background:#f7f3eb!important;color:#294a39!important;font-size:7px!important;font-weight:800!important;letter-spacing:.04em!important}
+#customerDashboardAppearance .halina-phone-top i{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;background:#294a39!important}
+#customerDashboardAppearance .halina-phone-hero{flex:none!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;gap:7px!important;padding:14px 12px!important;color:#fff!important;box-sizing:border-box!important}
+#customerDashboardAppearance .halina-phone-hero b{font-family:Georgia,serif!important;font-size:20px!important;line-height:1.08!important;font-weight:700!important;color:#fff!important}
+#customerDashboardAppearance .halina-phone-hero span{font-size:9px!important;color:#fff!important}
+#customerDashboardAppearance .halina-phone-body{flex:1!important;min-height:0!important;overflow:hidden!important;padding:12px 10px!important;background:#f7f3eb!important;color:#26332b!important;display:flex!important;flex-direction:column!important;gap:10px!important;font-family:Arial,sans-serif!important}
+#customerDashboardAppearance .halina-preview-heading{font-size:10px!important;color:#29372e!important;font-weight:700!important}
+#customerDashboardAppearance .halina-preview-order{display:flex!important;gap:6px!important}
+#customerDashboardAppearance .halina-preview-order b,#customerDashboardAppearance .halina-preview-order span{flex:1!important;text-align:center!important;padding:8px 3px!important;border-radius:7px!important;background:#315b43!important;color:#fff!important;font-size:9px!important}
+#customerDashboardAppearance .halina-preview-order span{background:#e3e5dc!important;color:#354238!important}
+#customerDashboardAppearance .halina-preview-food-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#customerDashboardAppearance .halina-preview-food-grid i{display:block!important;height:54px!important;border-radius:8px!important;background:linear-gradient(135deg,#d7b28f,#8da78c)!important}
+#customerDashboardAppearance .halina-preview-food-grid i:nth-child(2n){background:linear-gradient(135deg,#d8dfc9,#b77f61)!important}
+#customerDashboardAppearance .halina-preview-tabs{display:flex!important;gap:5px!important}
+#customerDashboardAppearance .halina-preview-tabs b,#customerDashboardAppearance .halina-preview-tabs span{padding:6px 9px!important;border-radius:20px!important;background:#315b43!important;color:#fff!important;font-size:8px!important}
+#customerDashboardAppearance .halina-preview-tabs span{background:#e3e5dc!important;color:#354238!important}
+#customerDashboardAppearance .halina-preview-list{display:grid!important;gap:8px!important}
+#customerDashboardAppearance .halina-preview-list i{height:48px!important;border-radius:7px!important;background:linear-gradient(90deg,#d6b28f 0 30%,#e4e5dc 30% 100%)!important}
+#customerDashboardAppearance .halina-preview-feature{height:80px!important;border-radius:9px!important;background:linear-gradient(135deg,#d6b28f,#718a70)!important}
+#customerDashboardAppearance .halina-phone-bottom{height:24px!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:space-around!important;background:#f7f3eb!important;border-top:1px solid #e1e3db!important}
+#customerDashboardAppearance .halina-phone-bottom i{width:12px!important;height:12px!important;border-radius:4px!important;background:#d7ddd4!important}
+#customerDashboardAppearance .halina-template-meta{width:100%!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+#customerDashboardAppearance .halina-template-meta h4{margin:0 0 5px!important;color:#f3f5f3!important;font-size:15px!important}
+#customerDashboardAppearance .halina-template-meta p{margin:0!important;color:#aeb8b2!important;font-size:12px!important;min-height:30px!important}
+#customerDashboardAppearance .halina-template-meta button{width:100%!important;min-height:42px!important}
+@media(max-width:760px){#customerDashboardAppearance .halina-template-grid{grid-template-columns:1fr!important}#customerDashboardAppearance .halina-template-phone{width:240px!important;height:420px!important}}
 </style>
 
 </head><body>${cards}</body></html>`);w.document.close();w.onload=()=>w.print();}
@@ -6686,13 +6694,22 @@ function customerDashboardAppearanceHtml(){
   const options=branches.map(branch=>'<option value="'+esc(branch.id)+'" '+(branch.id===CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'selected':'')+'>'+esc(branch.name)+(branch.is_default?' · Main Branch':'')+'</option>').join('');
   const status=ADMIN_BRANCH_LOADING&&!ADMIN_BRANCH_LOADED?'<p class="note">Loading available branches…</p>':!ADMIN_BRANCH_LOADED?'<div class="bs-coming-note"><span class="bd er">● Branches unavailable</span><b>Could not load branch information</b><span>'+esc(ADMIN_BRANCH_ERROR||'Refresh the page and try again. If the problem continues, check your branch access and connection.')+'</span></div>':!branches.length?'<p class="note">No active branches are available for configuration.</p>':'<div class="bs-profile-grid"><label class="bs-field" for="customerDashboardBranch">Branch</label><select id="customerDashboardBranch" data-ui2="customer-branch">'+options+'</select></div>';
   const templates=[
-    {key:'modern-bistro',name:'Modern Bistro',desc:'Clean, elegant and balanced.',preview:'<div class="customer-phone-hero" style="background:linear-gradient(145deg,#294a39,#718b70);min-height:94px"><small>HALINA BISTRO CAFE</small><b>Good food.<br>Good moments.</b><span>Scan • Order • Enjoy</span></div><div class="customer-phone-content"><b>How would you like your order?</b><div class="customer-phone-pills"><i>Dine In</i><i>Takeout</i></div><b>Our Menu</b><div class="customer-phone-food-grid"><i></i><i></i><i></i><i></i></div><div class="customer-phone-lines"><i></i><i></i></div></div>'},
-    {key:'feast-grid',name:'Feast Grid',desc:'Food-first menu grid layout.',preview:'<div class="customer-phone-hero" style="background:linear-gradient(145deg,#6b4932,#c69a6b);min-height:72px"><small>HALINA BISTRO CAFE</small><b>Discover your<br>next favorite.</b></div><div class="customer-phone-content"><div class="customer-phone-pills"><i>Dine In</i><i>Takeout</i></div><b>Popular Choices</b><div class="customer-phone-food-grid feast"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'},
-    {key:'bistro-tabs',name:'Bistro Tabs',desc:'Organized menu with category tabs.',preview:'<div class="customer-phone-hero" style="background:linear-gradient(145deg,#294a39,#617b61);min-height:70px"><small>HALINA BISTRO CAFE</small><b>Order your favorites.</b></div><div class="customer-phone-content"><div class="customer-phone-pills"><i>Dine In</i><i>Takeout</i></div><div class="customer-phone-tabs"><i>All</i><i>Meals</i><i>Drinks</i></div><b>Menu</b><div class="customer-phone-list"><i></i><i></i><i></i></div></div>'},
-    {key:'immersive-story',name:'Immersive Story',desc:'Large hero and editorial feel.',preview:'<div class="customer-phone-hero immersive" style="background:linear-gradient(145deg,#243c31,#9b8c68);min-height:142px"><small>HALINA BISTRO CAFE</small><b>A taste worth<br>remembering.</b><span>Freshly prepared for you</span></div><div class="customer-phone-content"><div class="customer-phone-pills"><i>Dine In</i><i>Takeout</i></div><b>Featured Menu</b><div class="customer-phone-feature"></div><div class="customer-phone-lines"><i></i><i></i></div></div>'}
+    {key:'modern-bistro',name:'Modern Bistro',desc:'Clean, elegant and balanced.',hero:'Good food. Good moments.',subtitle:'Scan • Order • Enjoy',kind:'modern'},
+    {key:'feast-grid',name:'Feast Grid',desc:'Food-first menu grid layout.',hero:'Discover your favorites.',subtitle:'Fresh picks, made for you',kind:'grid'},
+    {key:'bistro-tabs',name:'Bistro Tabs',desc:'Organized menu with category tabs.',hero:'Order your favorites.',subtitle:'Browse by category',kind:'tabs'},
+    {key:'immersive-story',name:'Immersive Story',desc:'Large hero and editorial feel.',hero:'A taste worth remembering.',subtitle:'Freshly prepared for you',kind:'story'}
   ];
-  const cards=templates.map(t=>'<article class="bs-panel customer-template-card" style="padding:16px;min-width:0;display:flex;flex-direction:column;align-items:center"><div class="customer-phone-frame" aria-label="'+esc(t.name)+' mobile preview"><div class="customer-phone-speaker"></div><div class="customer-phone-screen">'+t.preview+'</div></div><div style="width:100%;margin-top:14px"><h4 style="margin:0 0 4px">'+esc(t.name)+'</h4><p class="note" style="min-height:32px;margin:0 0 12px">'+esc(t.desc)+'</p><button type="button" class="btn pri" style="width:100%" data-a="customer-template-select" data-template="'+esc(t.key)+'" '+(!branches.length||!window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Choose &amp; Customize</button></div></article>').join('');
-  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Select one of the four customer ordering designs. Choose a branch, then customize its appearance.</p></div></div>'+status+'<div class="bs-panel-head" style="margin-top:18px"><div class="bs-head-copy"><h3>Choose a Template</h3><p>All four layouts are shown below. Selecting one opens its customization and preview editor.</p></div></div><div class="customer-template-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px">'+cards+'</div><p class="ui2-note">Selecting a template does not save immediately. Review and confirm changes in the existing branch settings editor. Other branches continue to inherit Main Branch settings until an Owner saves a branch override.</p></section>';
+  const cards=templates.map(t=>{
+    const heroHeight=t.kind==='story'?'142px':t.kind==='modern'?'112px':'94px';
+    const heroBg=t.kind==='grid'?'linear-gradient(135deg,#765037,#c69a6b)':t.kind==='story'?'linear-gradient(135deg,#243c31,#9b8c68)':'linear-gradient(135deg,#294a39,#718b70)';
+    let body='';
+    if(t.kind==='tabs')body='<div class="halina-preview-tabs"><b>All</b><span>Meals</span><span>Drinks</span></div><div class="halina-preview-list"><i></i><i></i><i></i></div>';
+    else if(t.kind==='grid')body='<b class="halina-preview-heading">Popular Choices</b><div class="halina-preview-food-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+    else if(t.kind==='story')body='<b class="halina-preview-heading">Featured Menu</b><div class="halina-preview-feature"></div><div class="halina-preview-list"><i></i><i></i></div>';
+    else body='<b class="halina-preview-heading">How would you like to order?</b><div class="halina-preview-order"><b>Dine In</b><span>Takeout</span></div><b class="halina-preview-heading">Our Menu</b><div class="halina-preview-food-grid"><i></i><i></i><i></i><i></i></div>';
+    return '<article class="halina-template-card"><div class="halina-template-phone"><div class="halina-phone-top"><i></i><span>HALINA BISTRO CAFE</span><i></i></div><div class="halina-phone-hero" style="min-height:'+heroHeight+';background:'+heroBg+'"><b>'+esc(t.hero)+'</b><span>'+esc(t.subtitle)+'</span></div><div class="halina-phone-body">'+(t.kind!=='modern'?'<div class="halina-preview-order"><b>Dine In</b><span>Takeout</span></div>':'')+body+'</div><div class="halina-phone-bottom"><i></i><i></i><i></i></div></div><div class="halina-template-meta"><div><h4>'+esc(t.name)+'</h4><p>'+esc(t.desc)+'</p></div><button type="button" class="btn pri" data-a="customer-template-select" data-template="'+esc(t.key)+'" '+(!branches.length||!window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID?'disabled':'')+'>Choose &amp; Customize</button></div></article>';
+  }).join('');
+  return '<section class="bs-panel" id="customerDashboardAppearance"><div class="bs-panel-head"><div class="bs-head-icon">'+I('spark',22)+'</div><div class="bs-head-copy"><h3>Customer Ordering Dashboard</h3><p>Select a branch and compare all four mobile designs before customizing.</p></div></div><div class="halina-gallery-branch">'+status+'</div><div class="halina-gallery-heading"><div><h3>Choose Your Template</h3><p>Large mobile previews · Select a design to open its customization editor.</p></div><span>4 TEMPLATES</span></div><div class="halina-template-grid">'+cards+'</div><p class="ui2-note">Selecting a template does not save immediately. Review and confirm changes in the existing branch settings editor. Other branches continue to inherit Main Branch settings until an Owner saves a branch override.</p></section>';
 }
 window.customerDashboardAppearanceHtml=customerDashboardAppearanceHtml;
 
