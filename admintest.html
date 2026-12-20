@@ -2883,30 +2883,30 @@ function adminBranchUpdateDashboardPreview(){
  const template=['modern-bistro','feast-grid','bistro-tabs','immersive-story'].includes(d.template_key)?d.template_key:'modern-bistro';
  const fonts={Inter:'Inter,Arial,sans-serif',Roboto:'Roboto,Arial,sans-serif',Poppins:'Poppins,Arial,sans-serif',Montserrat:'Montserrat,Arial,sans-serif',Lato:'Lato,Arial,sans-serif',Georgia:'Georgia,serif'};
  document.querySelectorAll('.customer-dashboard-preview').forEach(preview=>{
-  preview.dataset.template=template;
-  preview.style.fontFamily=fonts[d.font_family]||fonts.Inter;
-  preview.style.setProperty('--preview-accent',/^#[0-9a-f]{6}$/i.test(d.accent_color||'')?d.accent_color:'#238636');
-  preview.style.setProperty('--preview-bg',/^#[0-9a-f]{6}$/i.test(d.background_color||'')?d.background_color:'#f7f1e8');
-  preview.style.setProperty('--preview-text',/^#[0-9a-f]{6}$/i.test(d.text_color||'')?d.text_color:'#2d2118');
-  const subtitle=preview.querySelector('.customer-dashboard-preview-subtitle');
-  if(subtitle)subtitle.textContent=d.hero_subtitle||'Scan • Order • Enjoy';
+  preview.dataset.template=template;preview.style.fontFamily=fonts[d.font_family]||fonts.Inter;
+  preview.style.setProperty('--preview-accent',/^#[0-9a-f]{6}$/i.test(d.accent_color||'')?d.accent_color:'#245B43');
+  preview.style.setProperty('--preview-bg',/^#[0-9a-f]{6}$/i.test(d.background_color||'')?d.background_color:'#F7F1E8');
+  preview.style.setProperty('--preview-text',/^#[0-9a-f]{6}$/i.test(d.text_color||'')?d.text_color:'#2D2118');
+  const subtitle=preview.querySelector('.customer-dashboard-preview-subtitle');if(subtitle)subtitle.textContent=d.hero_subtitle||'Scan • Order • Enjoy';
   const hero=preview.querySelector('.customer-dashboard-preview-hero');
-  if(hero){
-   hero.hidden=d.show_hero===false;
-   hero.style.minHeight=template==='immersive-story'?'116px':'76px';
-   try{const image=d.hero_image_url?new URL(d.hero_image_url):null;hero.style.backgroundImage=image&&image.protocol==='https:'?'linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.16)),url("'+image.href.replace(/["\\\\]/g,'')+'")':'linear-gradient(90deg,var(--preview-accent),#4f765b)';}catch(_){hero.style.backgroundImage='linear-gradient(90deg,var(--preview-accent),#4f765b)';}
-  }
+  if(hero){hero.hidden=d.show_hero===false;hero.style.minHeight=template==='immersive-story'?'150px':template==='modern-bistro'?'116px':'94px';
+   try{const image=d.hero_image_url?new URL(d.hero_image_url):null;hero.style.backgroundImage=image&&image.protocol==='https:'?'linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.16)),url("'+image.href.replace(/["\\\\]/g,'')+'")':'linear-gradient(90deg,var(--preview-accent),#718b70)';}catch(_){hero.style.backgroundImage='linear-gradient(90deg,var(--preview-accent),#718b70)';}}
   const cards=preview.querySelector('.customer-dashboard-preview-cards');
-  if(cards){
-   cards.style.gridTemplateColumns=template==='bistro-tabs'?'1fr':template==='immersive-story'?(preview.classList.contains('mobile')?'1fr':'repeat(2,1fr)'):(preview.classList.contains('mobile')?'repeat(2,1fr)':'repeat(3,1fr)');
-   cards.querySelectorAll('i').forEach(card=>{
-    card.style.height=template==='bistro-tabs'?'24px':template==='immersive-story'?'58px':template==='feast-grid'?'48px':'40px';
-    card.style.borderRadius=template==='immersive-story'?'12px':template==='feast-grid'?'4px':'7px';
-   });
-  }
+  if(cards){cards.style.gridTemplateColumns=template==='bistro-tabs'?'1fr':template==='immersive-story'?'1fr':'repeat(2,minmax(0,1fr))';cards.querySelectorAll('i').forEach(card=>{card.style.height=template==='bistro-tabs'?'28px':template==='immersive-story'?'76px':template==='feast-grid'?'62px':'54px';card.style.borderRadius=template==='immersive-story'?'12px':template==='feast-grid'?'4px':'8px';});}
  });
+ const selected=document.querySelector('.customer-designer-template.is-selected'),label=document.querySelector('.customer-designer-selected-name');if(label&&selected)label.textContent=selected.querySelector('b')?.textContent||'Selected template';
 }
-document.addEventListener('change',e=>{if(e.target?.dataset?.ui2==='customer-branch'){window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=e.target.value||'';window.refreshPanels();}if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard')adminBranchUpdateDashboardPreview();});
+document.addEventListener('change',e=>{
+ if(e.target?.dataset?.ui2==='customer-branch'){window.CUSTOMER_DASHBOARD_APPEARANCE_BRANCH_ID=e.target.value||'';window.refreshPanels();}
+ if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard'){adminBranchSetPath(BRANCH_SETTINGS_EDITOR_DRAFT,e.target.dataset.bsfPath,e.target.value,e.target.dataset.bsfKind||'text');BRANCH_SETTINGS_EDITOR_REVIEW=null;adminBranchUpdateDashboardPreview();}
+});
+document.addEventListener('input',e=>{if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard'){adminBranchSetPath(BRANCH_SETTINGS_EDITOR_DRAFT,e.target.dataset.bsfPath,e.target.value,e.target.dataset.bsfKind||'text');BRANCH_SETTINGS_EDITOR_REVIEW=null;adminBranchUpdateDashboardPreview();}});
+document.addEventListener('click',e=>{
+ const templateButton=e.target.closest('[data-customer-template]');
+ if(templateButton){const key=templateButton.dataset.customerTemplate;if(!['modern-bistro','feast-grid','bistro-tabs','immersive-story'].includes(key))return;BRANCH_SETTINGS_EDITOR_DRAFT.template_key=key;const hidden=document.querySelector('[data-bsf-path="template_key"]');if(hidden)hidden.value=key;document.querySelectorAll('.customer-designer-template').forEach(button=>{const active=button===templateButton;button.classList.toggle('is-selected',active);button.setAttribute('aria-pressed',active?'true':'false');});BRANCH_SETTINGS_EDITOR_REVIEW=null;adminBranchUpdateDashboardPreview();return;}
+ const modeButton=e.target.closest('[data-customer-preview-mode]');
+ if(modeButton){const mode=modeButton.dataset.customerPreviewMode==='desktop'?'desktop':'mobile',stage=modeButton.closest('.customer-designer-preview-stage');if(stage){stage.dataset.previewMode=mode;stage.querySelectorAll('[data-customer-preview-mode]').forEach(button=>{const active=button.dataset.customerPreviewMode===mode;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',active?'true':'false');});}}
+});
 function adminBranchNewRow(list){
  if(list==='rules'&&BRANCH_SETTINGS_EDITOR_GROUP==='service_charge')return {rule_name:'',display_label:'Service Charge',charge_type:'percentage',rate:0,applies_to:['dine_in'],is_mandatory:false,is_active:false,effective_from:null,effective_to:null,tax_treatment:'not_configured',notes:''};
  if(list==='rules')return {rule_name:'',tax_type:'sales_tax',rate:0,calculation_method:'exclusive',tax_scope:'all',effective_from:null,effective_to:null,is_active:false,notes:''};
@@ -2947,7 +2947,7 @@ async function openBranchSettingsEditor(branch,group,selectedTemplate){
       : mode==='inherit'
         ? ''
         : '';
-    L.innerHTML='<div class="bk" data-a="close"></div><section class="md staff-focus-panel" role="dialog" aria-modal="true" aria-label="Branch settings editor" style="width:min(760px,94vw);max-height:88vh">'+
+    L.innerHTML='<div class="bk" data-a="close"></div><section class="md staff-focus-panel '+(group==='customer_dashboard'?'customer-dashboard-designer-dialog':'')+'" role="dialog" aria-modal="true" aria-label="Branch settings editor" style="width:'+(group==='customer_dashboard'?'min(1460px,96vw)':'min(760px,94vw)')+';max-height:'+(group==='customer_dashboard'?'94vh':'88vh')+'">'+
       '<div class="branch-editor-head"><div><div class="staff-focus-kicker">BRANCH SETTINGS</div><h3 class="staff-focus-title">'+esc(adminBranchSettingLabel(group))+'</h3><p class="branch-editor-sub">'+esc(branch.name)+'</p></div><button class="ib staff-focus-close" data-a="close" aria-label="Close">×</button></div>'+
       '<div class="branch-mode-strip"><span><small>Mode</small><b>'+esc(mode.charAt(0).toUpperCase()+mode.slice(1))+'</b></span><span><small>Source</small><b>'+(mode==='inherit'?'Main Branch':mode==='override'?'Branch + Main fallback':'Independent copy')+'</b></span></div>'+
       '<div class="branch-editor-notice">'+(mode==='inherit'?'Changes here will create a branch-only override.':mode==='independent'?'Saving changes will switch this group to Override.':'Changes apply to this branch only.')+'</div>'+
