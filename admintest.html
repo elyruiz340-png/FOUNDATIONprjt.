@@ -2738,7 +2738,8 @@ const ADMIN_BRANCH_SETTING_GROUPS=[
   ['service_charge','Service Charge'],
   ['discounts_vouchers','Discounts & Vouchers'],
   ['payment_methods','Payment Methods'],
-  ['receipt_settings','Receipt Settings']
+  ['receipt_settings','Receipt Settings'],
+  ['customer_dashboard','Customer Ordering Dashboard']
 ];
 function adminBranchMenuModeControl(value='inherit',id='branchCreateMenuMode',disabled=false){
  const choices=[['inherit','Inherit Main Branch'],['override','Editable Copy'],['independent','Independent']];
@@ -2770,7 +2771,8 @@ function adminBranchSettingPayloadHint(group){
     service_charge:{rules:[{rule_name:'Service Charge',display_label:'Service Charge',charge_type:'percentage',rate:0,applies_to:['dine_in'],is_mandatory:false,is_active:false,effective_from:'2026-01-01',effective_to:null,tax_treatment:'not_configured',notes:''}]},
     discounts_vouchers:{discounts:[],vouchers:[]},
     payment_methods:{methods:[{method_key:'cash',display_name:'Cash',is_enabled:true,provider_name:null,fee_percent:0,fee_fixed:0,qr_image_url:null,instructions:null,sort_order:1}]},
-    receipt_settings:{settings:{},logo_url:null}
+    receipt_settings:{settings:{},logo_url:null},
+    customer_dashboard:{template_key:'modern-bistro',accent_color:'#238636',background_color:'#f7f1e8',text_color:'#2d2118',font_family:'Inter',hero_subtitle:'Scan • Order • Enjoy',hero_image_url:null,show_hero:true}
   };
   return examples[group]||{};
 }
@@ -2822,6 +2824,19 @@ function adminBranchRenderVisualForm(group,data){
  if(group==='service_charge')return '<div class="branch-visual-form">'+adminBranchRenderRows(group,'rules',d.rules,BRANCH_SETTING_FIELDS.service_charge)+'</div>';
  if(group==='discounts_vouchers')return '<div class="branch-visual-form">'+adminBranchRenderRows(group,'discounts',d.discounts,BRANCH_SETTING_FIELDS.discounts)+adminBranchRenderRows(group,'vouchers',d.vouchers,BRANCH_SETTING_FIELDS.vouchers)+'</div>';
  if(group==='payment_methods')return '<div class="branch-visual-form">'+adminBranchRenderRows(group,'methods',d.methods,BRANCH_SETTING_FIELDS.methods)+'</div>';
+ if(group==='customer_dashboard'){
+  const fields=[
+   adminBranchFormField('template_key','Template','select',d.template_key,['modern-bistro','feast-grid','bistro-tabs','immersive-story']),
+   adminBranchFormField('accent_color','Accent color','color',d.accent_color),
+   adminBranchFormField('background_color','Page background','color',d.background_color),
+   adminBranchFormField('text_color','Text color','color',d.text_color),
+   adminBranchFormField('font_family','Font family','select',d.font_family,['Inter','Roboto','Poppins','Montserrat','Lato','Georgia']),
+   adminBranchFormField('hero_subtitle','Hero subtitle','text',d.hero_subtitle),
+   adminBranchFormField('hero_image_url','Hero image URL (HTTPS)','url',d.hero_image_url),
+   adminBranchFormField('show_hero','Show hero section','boolean',d.show_hero)
+  ].join('');
+  return '<div class="branch-visual-form"><section><h4>Customer Ordering Appearance</h4><p class="note">Choose one of the four responsive layouts, then adjust the branch colors, typography and hero presentation.</p><div class="branch-form-grid">'+fields+'</div></section><section><h4>Live preview</h4><div class="customer-dashboard-preview-pair"><div><small>Desktop preview</small><div class="customer-dashboard-preview desktop" data-template="'+esc(d.template_key||'modern-bistro')+'"><div class="customer-dashboard-preview-hero"><b>HALINA BISTRO CAFE</b><span class="customer-dashboard-preview-subtitle">'+esc(d.hero_subtitle||'Scan • Order • Enjoy')+'</span></div><div class="customer-dashboard-preview-body"><span>How would you like your order?</span><div class="customer-dashboard-preview-pills"><i>Dine In</i><i>Takeout</i></div><strong>Menu</strong><div class="customer-dashboard-preview-cards"><i></i><i></i><i></i></div></div></div></div><div><small>Mobile preview</small><div class="customer-dashboard-preview mobile" data-template="'+esc(d.template_key||'modern-bistro')+'"><div class="customer-dashboard-preview-hero"><b>HALINA BISTRO CAFE</b><span class="customer-dashboard-preview-subtitle">'+esc(d.hero_subtitle||'Scan • Order • Enjoy')+'</span></div><div class="customer-dashboard-preview-body"><span>How would you like your order?</span><div class="customer-dashboard-preview-pills"><i>Dine In</i><i>Takeout</i></div><strong>Menu</strong><div class="customer-dashboard-preview-cards"><i></i><i></i></div></div></div></div></div></section></div>';
+ }
  if(group==='receipt_settings'){
   d.settings=d.settings||{};const r=d.settings;
   const fields=[['title','Receipt title','text'],['restaurantName','Restaurant name','text'],['address','Address','text'],['phone','Phone','text'],['email','Email','email'],['footer','Footer message','textarea'],['logo','Logo URL','url'],['paperWidth','Paper width','select',['58','80']],['fontSize','Font size','select',['10','11','12','13','14']],['alignment','Alignment','select',['left','center','right']]];
@@ -2830,6 +2845,24 @@ function adminBranchRenderVisualForm(group,data){
  }
  return '<p class="note">No visual editor is available for this setting group.</p>';
 }
+function adminBranchUpdateDashboardPreview(){
+ if(BRANCH_SETTINGS_EDITOR_GROUP!=='customer_dashboard')return;
+ const d=BRANCH_SETTINGS_EDITOR_DRAFT||{};
+ document.querySelectorAll('.customer-dashboard-preview').forEach(preview=>{
+  preview.dataset.template=['modern-bistro','feast-grid','bistro-tabs','immersive-story'].includes(d.template_key)?d.template_key:'modern-bistro';
+  preview.style.setProperty('--preview-accent',/^#[0-9a-f]{6}$/i.test(d.accent_color||'')?d.accent_color:'#238636');
+  preview.style.setProperty('--preview-bg',/^#[0-9a-f]{6}$/i.test(d.background_color||'')?d.background_color:'#f7f1e8');
+  preview.style.setProperty('--preview-text',/^#[0-9a-f]{6}$/i.test(d.text_color||'')?d.text_color:'#2d2118');
+  const subtitle=preview.querySelector('.customer-dashboard-preview-subtitle');
+  if(subtitle)subtitle.textContent=d.hero_subtitle||'Scan • Order • Enjoy';
+  const hero=preview.querySelector('.customer-dashboard-preview-hero');
+  if(hero)hero.hidden=d.show_hero===false;
+  if(hero){
+   try{const image=d.hero_image_url?new URL(d.hero_image_url):null;hero.style.backgroundImage=image&&image.protocol==='https:'?'linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.16)),url("'+image.href.replace(/["\\\\]/g,'')+'")':'';}catch(_){hero.style.backgroundImage='';}
+  }
+ });
+}
+document.addEventListener('change',e=>{if(e.target?.dataset?.bsfPath&&BRANCH_SETTINGS_EDITOR_GROUP==='customer_dashboard')adminBranchUpdateDashboardPreview();});
 function adminBranchNewRow(list){
  if(list==='rules'&&BRANCH_SETTINGS_EDITOR_GROUP==='service_charge')return {rule_name:'',display_label:'Service Charge',charge_type:'percentage',rate:0,applies_to:['dine_in'],is_mandatory:false,is_active:false,effective_from:null,effective_to:null,tax_treatment:'not_configured',notes:''};
  if(list==='rules')return {rule_name:'',tax_type:'sales_tax',rate:0,calculation_method:'exclusive',tax_scope:'all',effective_from:null,effective_to:null,is_active:false,notes:''};
@@ -5146,7 +5179,8 @@ const BRANCH_SETTINGS_PERMISSION_GROUPS=[
   {key:'discounts_vouchers',label:'Discounts & Vouchers',description:'Discount rules, voucher settings and eligibility.'},
   {key:'payment_methods',label:'Payment Methods',description:'Enabled payment methods and payment configuration.'},
   {key:'receipt_settings',label:'Receipt Settings',description:'Receipt layout, business details and customer-facing receipt options.'},
-  {key:'food_costing',label:'Food Costing & Recipes',description:'Ingredient costing, shared recipes and branch-specific recipe access.'}
+  {key:'food_costing',label:'Food Costing & Recipes',description:'Ingredient costing, shared recipes and branch-specific recipe access.'},
+  {key:'customer_dashboard',label:'Customer Ordering Dashboard',description:'Customer-facing ordering template, colors, typography and hero presentation.'}
 ];
 const BRANCH_SETTINGS_PERMISSION_ACTIONS=['view','manage','request','approve'];
 const MANAGER_PERMISSION_ACTIONS=['view','create','edit','delete','approve','manage'];
